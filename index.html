@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>พยุหจักรี – Byuhacakri</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Charmonman:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#f4c35a;--gold2:#b8862b;--red:#7a1d12;--ink:#1a0f08}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Chakra Petch',sans-serif;color:#fff;user-select:none;touch-action:none}
+  canvas{display:block}
+  .panel{background:linear-gradient(180deg,#2a1408e6,#140a05e6);border:2px solid var(--gold2);border-radius:12px;
+    box-shadow:0 0 0 3px #00000080,inset 0 0 18px #f4c35a22;padding:10px 14px}
+  #info{position:fixed;top:12px;left:12px;z-index:5;min-width:240px}
+  #lvName{font-family:'Charmonman',cursive;font-size:24px;color:var(--gold);text-shadow:0 2px 6px #000}
+  .row{display:flex;gap:18px;font-size:17px;margin:2px 0 6px}
+  .prog{position:relative;height:12px;background:#ffffff1a;border-radius:6px;overflow:hidden;border:1px solid var(--gold2)}
+  #progFill{height:100%;width:0;background:linear-gradient(90deg,#c0392b,#f4c35a)}
+  .goal{position:absolute;top:0;bottom:0;left:70%;width:2px;background:#fff}
+  #progTxt{font-size:13px;opacity:.85;margin-top:3px}
+  #missions{position:fixed;top:182px;left:12px;z-index:5;min-width:240px;font-size:13px;line-height:1.7;padding:8px 12px}
+  #missions .t{color:var(--gold);font-weight:700}
+  #missions .done{color:#8fff8f}#missions .fail{color:#ff7a7a;text-decoration:line-through}
+  #combo{position:fixed;top:330px;left:16px;z-index:5;font-size:30px;font-weight:700;color:var(--gold);text-shadow:0 0 12px #ff7a00,0 2px 4px #000}
+  .bar{position:fixed;left:50%;transform:translateX(-50%);width:min(420px,60vw);z-index:5;background:#0008;border-radius:9px;overflow:hidden}
+  .bar>div{height:100%;width:100%}
+  .bar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:inherit;text-shadow:0 1px 2px #000}
+  #hpWrap{bottom:66px;height:18px;line-height:15px;border:2px solid #3f8f3f}
+  #hpFill{background:linear-gradient(90deg,#2f9e44,#9be15d);transition:width .2s}
+  #hpWrap.low #hpFill{background:linear-gradient(90deg,#c0392b,#ff7a45)}
+  #rageWrap{bottom:42px;height:16px;line-height:13px;border:2px solid #7a1d12}
+  #rageFill{width:0;background:linear-gradient(90deg,#ff3c00,#ffd000)}
+  #manaWrap{bottom:16px;height:18px;line-height:15px;border:2px solid var(--gold2)}
+  #manaFill{background:linear-gradient(90deg,#2b6cff,#7fe3ff)}
+  #manaWrap.low #manaFill{background:#c0392b}
+  body.rage #rageWrap{box-shadow:0 0 22px #ff3c00}
+  body.rage canvas{filter:saturate(1.5) contrast(1.12)}
+  #book{position:fixed;top:12px;right:12px;z-index:5;width:255px;max-height:calc(100vh - 24px);overflow:auto}
+  #book .ttl{font-family:'Charmonman',cursive;color:var(--gold);font-size:20px;text-align:center;margin-bottom:4px}
+  .sp{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;transition:.15s}
+  .sp .ic{width:56px;font-size:17px;text-align:center;flex:none}
+  .sp b{color:var(--gold);font-size:13px}
+  .sp b em{font-style:normal;color:#9be15d;font-size:11px}
+  .sp small{display:block;font-size:11px;opacity:.75;line-height:1.25}
+  .sp i{margin-left:auto;font-style:normal;font-size:11px;color:#7fe3ff;flex:none}
+  .sp.two{background:#7a1d1233}.sp.def{background:#1d4a7a33}
+  .sp.active{background:#f4c35a55;transform:scale(1.04)}
+  #banner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;width:90vw}
+  #banner.show{opacity:1}
+  #bTitle{font-family:'Charmonman',cursive;font-size:clamp(34px,6vw,64px);color:var(--gold);text-shadow:0 0 20px #ff8a00,0 4px 8px #000}
+  #bSub{font-size:20px;text-shadow:0 2px 6px #000}
+  #announce{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:8;white-space:nowrap;pointer-events:none;opacity:0;
+    font-family:'Charmonman',cursive;font-size:clamp(40px,7vw,84px);color:#fff;text-shadow:0 0 26px #ff3c00,0 0 8px #ffb000,0 4px 8px #000}
+  #announce.go{animation:ann 1.4s ease-out}
+  @keyframes ann{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    75%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+  #flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:#fff}
+  .cursor{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;z-index:30;pointer-events:none;display:none;
+    border:3px solid #7fe3ff;box-shadow:0 0 14px #7fe3ff;transition:border-color .1s,box-shadow .1s}
+  #curRight{border-color:var(--gold);box-shadow:0 0 14px var(--gold)}
+  .cursor span{position:absolute;left:50%;top:115%;transform:translateX(-50%);font-size:20px}
+  .cursor.charging{border-color:#ff7a1a;box-shadow:0 0 24px #ff4a00,inset 0 0 18px #ff7a1a}
+  .cursor.combo{border-color:#ff2a2a;box-shadow:0 0 40px #ff0000,inset 0 0 24px #ff5a00}
+  #beamOrb{position:fixed;left:0;top:0;width:20px;height:20px;border-radius:50%;z-index:6;pointer-events:none;display:none;
+    background:radial-gradient(circle,#fff,#ffd36a 40%,#ff9a0000 70%);filter:blur(1px)}
+  #cam,#overlay{position:fixed;left:12px;bottom:92px;width:190px;transform:scaleX(-1);border-radius:10px}
+  #cam{z-index:4;border:2px solid var(--gold2);opacity:.85}
+  #overlay{z-index:5;pointer-events:none}
+  .ft{position:fixed;z-index:7;pointer-events:none;font-weight:700;font-size:18px;color:#fff;text-shadow:0 0 6px #ff7a00,0 2px 3px #000;animation:ft 1s ease-out forwards}
+  .ft.gold{color:var(--gold);font-size:24px}
+  @keyframes ft{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+  #warnL,#warnR{position:fixed;top:0;bottom:0;width:18vw;z-index:4;pointer-events:none;opacity:0;transition:opacity .1s}
+  #warnL{left:0;background:linear-gradient(90deg,#ff000088,#ff000000)}
+  #warnR{right:0;background:linear-gradient(270deg,#ff000088,#ff000000)}
+  #start,#shop{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 40%,#3a1a08dd,#000000f2);padding:20px}
+  #start h1,#shop h1{font-family:'Charmonman',cursive;font-size:clamp(40px,7vw,80px);margin:0;color:var(--gold);text-shadow:0 0 30px #ff8a00,0 6px 10px #000}
+  #start p{margin:0;opacity:.88;text-align:center;max-width:760px;line-height:1.6}
+  #start button,#start select{font-family:inherit;font-size:20px;padding:12px 30px;border-radius:12px;cursor:pointer;
+    border:2px solid var(--gold);background:linear-gradient(180deg,#8a2a14,#4a1208);color:#fff;min-width:280px}
+  #start select{font-size:16px;padding:8px}
+  #shop{display:none;z-index:25}
+  #shopSum{font-size:15px;line-height:1.6;text-align:center;opacity:.9}
+  #shopScore{font-size:22px;color:var(--gold)}
+  #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;width:min(1050px,94vw)}
+  .card,.go{position:relative;overflow:hidden;font-family:inherit;color:#fff;text-align:left;cursor:pointer;
+    background:linear-gradient(180deg,#3a1a0c,#1a0c06);border:2px solid var(--gold2);border-radius:12px;padding:12px}
+  .card b{color:var(--gold);font-size:16px}.card p{margin:6px 0;font-size:13px;opacity:.85;min-height:34px}
+  .card .pips{color:#9be15d;letter-spacing:3px}.card .cost{float:right;color:#7fe3ff}
+  .card.max{opacity:.5}.card.poor .cost{color:#ff7a7a}
+  .go{text-align:center;font-size:22px;padding:14px 40px;background:linear-gradient(180deg,#8a2a14,#4a1208);border-color:var(--gold)}
+  #lives{font-size:15px;margin-top:4px}#lives b{color:#ff6b6b}
+  #bossBar{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(520px,50vw);z-index:6;display:none;text-align:center}
+  #bossBar .n{font-family:'Charmonman',cursive;font-size:22px;color:#ffcf6a;text-shadow:0 0 12px #ff3c00,0 2px 4px #000}
+  #bossBar .b{height:16px;background:#0009;border:2px solid #ffcf6a;border-radius:8px;overflow:hidden}
+  #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#8b0000,#ff4500,#ffd000)}
+  #bossBar.aura .b{box-shadow:0 0 18px #ffd000}
+  .sp{position:relative;overflow:hidden}
+  .sp .cd{position:absolute;left:0;bottom:0;height:3px;width:0;background:#7fe3ff}
+  .sp.cooling{opacity:.45}.sp.deny{background:#ff000066}
+  #over{position:fixed;inset:0;z-index:26;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 40%,#3a0808ee,#000000f5)}
+  #over h1{font-family:'Charmonman',cursive;font-size:clamp(46px,8vw,90px);margin:0;color:var(--gold);text-shadow:0 0 30px #ff3c00}
+  #overTxt{font-size:18px;text-align:center;line-height:1.7}
+  #paused{position:fixed;left:50%;top:55%;transform:translate(-50%,-50%);z-index:9;display:none;font-size:26px;
+    text-shadow:0 0 12px #000;background:#0009;padding:12px 26px;border-radius:12px;border:2px solid var(--gold2)}
+  #say{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:9;pointer-events:none;opacity:0;
+    transition:opacity .25s,transform .25s;max-width:min(620px,86vw);display:flex;gap:12px;align-items:center}
+  #say.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #say .face{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-size:30px;
+    background:radial-gradient(circle at 40% 35%,#c0392b,#4a0c06);box-shadow:0 0 16px #ff5a0088}
+  #say .bub{background:linear-gradient(180deg,#2a1408f2,#140a05f2);border:2px solid var(--gold2);border-radius:14px;padding:8px 16px}
+  #say .who{font-size:12px;color:var(--gold);letter-spacing:1px}
+  #say .line{font-family:'Charmonman',cursive;font-size:clamp(20px,3vw,30px);line-height:1.25;text-shadow:0 2px 4px #000}
+  #omen{font-size:13px;color:#ffd36a;margin-top:2px}
+  #start .sub{font-size:20px;color:var(--gold);margin-top:-8px;letter-spacing:2px}
+  #start .quote{font-family:'Charmonman',cursive;font-size:clamp(24px,4vw,38px);color:#fff;text-shadow:0 0 18px #ff3c00}
+  .dwell::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p,0)*100%);background:#ffd36a}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
+  "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+}}
+</script>
+</head>
+<body>
+<div class="panel" id="info">
+  <div id="lvName">พยุหจักรี</div>
+  <div class="row"><span>⏳ <b id="time">0</b></span><span>⭐ <b id="score">0</b></span><span>🪙 <b id="coins">0</b></span></div>
+  <div class="prog"><div id="progFill"></div><div class="goal"></div></div>
+  <div id="progTxt">ทำลาย 0% (เป้าหมาย 70%)</div>
+  <div id="omen"></div>
+  <div id="lives"></div>
+</div>
+<div id="bossBar"><div class="n" id="bossName"></div><div class="b"><div id="bossFill"></div></div></div>
+<div id="paused">✋ ยกมือขึ้นเพื่อสู้ต่อ (เกมหยุดชั่วคราว)</div>
+<div class="panel" id="missions"></div>
+<div id="say"><div class="face">⚔</div><div class="bub"><div class="who">โหราจารย์ทัพอังวะ</div><div class="line" id="sayLine"></div></div></div>
+<div id="combo"></div>
+<div class="bar" id="hpWrap"><div id="hpFill"></div><span id="hpTxt">ขวัญทัพ</span></div>
+<div class="bar" id="rageWrap"><div id="rageFill"></div><span>พลังโทสะ · เต็มแล้วเข้าสู่โหมดอิทธิฤทธิ์</span></div>
+<div class="bar" id="manaWrap"><div id="manaFill"></div><span>พลังเวท</span></div>
+<div id="book" class="panel"><div class="ttl">คัมภีร์พยุหจักรี</div><div id="spells"></div></div>
+<div id="banner"><div id="bTitle"></div><div id="bSub"></div></div>
+<div id="announce"></div>
+<div id="flash"></div>
+<div id="warnL"></div><div id="warnR"></div>
+<div class="cursor" id="curLeft"><span></span></div>
+<div class="cursor" id="curRight"><span></span></div>
+<div id="beamOrb"></div>
+<video id="cam" autoplay playsinline muted></video>
+<canvas id="overlay"></canvas>
+<div id="start">
+  <h1>พยุหจักรี</h1>
+  <div class="sub">BYUHACAKRI · ศึกกรุงศรี ๒๓๑๐</div>
+  <div class="quote">“วันนี้พี่จะตีเอากรุงศรี!”</div>
+  <p>พ.ศ. ๒๓๑๐ ทัพอังวะล้อมกรุงศรีอยุธยา ท่านคือโหราจารย์ประจำทัพ ผู้ถือคัมภีร์พยุหจักรี<br>
+     ตำราจัดกระบวนทัพและดูฤกษ์ยามเดินทัพ แต่ละด่านจะจัดทัพเป็นกระบวนต่างกัน และได้ฤกษ์ที่ให้พลังเสริมต่างกัน<br>
+     ร่ายเวทด้วยมือทั้งสองทลายป้อม หลบลูกปืนใหญ่ โค่นยักษ์ทวารบาล · 10 ด่าน · 3 ทัพ ถ้าแพ้หมดต้องเริ่มศึกใหม่<br>
+     <b style="color:#f4c35a">หลบ:</b> กำมือแล้วกางนิ้วโป้งชี้ไปซ้าย/ขวา 👈👉 · <b style="color:#f4c35a">กันกระสุน:</b> แบมือค้างนิ่ง 🖐 (โล่สะท้อนกลับได้)<br>
+     เอามือออกจากกล้อง = หยุดเกมชั่วคราว · คีย์บอร์ดสำรอง: A/D เลื่อน · Q/E พุ่งหลบ · Space โล่</p>
+  <select id="quality">
+    <option value="high">กราฟิก: สูง (Bloom + เงานุ่ม)</option>
+    <option value="low">กราฟิก: ต่ำ (เครื่องช้า / iPad)</option>
+  </select>
+  <button id="btnCam">✋ เปิดกล้อง · ยกทัพ</button>
+</div>
+<div id="shop">
+  <h1>คลังศาสตราพยุหะ</h1>
+  <div id="shopSum"></div>
+  <div id="shopScore"></div>
+  <div id="cards"></div>
+  <button class="go dwell" id="btnNext">⚔ บุกด่านต่อไป</button>
+  <div style="font-size:13px;opacity:.7">ซื้อ: เล็งมือค้างไว้ที่การ์ด 1 วินาที หรือจีบนิ้ว 🤏 · คีย์บอร์ด 1–8 / Enter</div>
+</div>
+<div id="over">
+  <h1 id="overTitle">สิ้นทัพ</h1>
+  <div id="overTxt"></div>
+  <button class="go dwell" id="btnRestart">⚔ เริ่มศึกใหม่</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+
+const WASM  = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const GOAL = 0.7;
+
+/* ================= Renderer / Scene ================= */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.5;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xc4875a, 0.0038);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 6000);
+scene.add(camera);
+// ผู้เล่นยืนบนเนินหน้ากรุง เลื่อนซ้าย-ขวาเพื่อหลบได้
+const player = { x: 0, z: 32, h: 10, dashT: 0, dashDir: 0, vx: 0, px: 0 };
+const camBase = new THREE.Vector3(0, 10, 32);
+const camTarget = new THREE.Vector3(0, 5, -3);
+
+// ท้องฟ้ายามอัสดง
+const sky = new Sky();
+sky.scale.setScalar(4500);
+const su = sky.material.uniforms;
+su.turbidity.value = 10;
+su.rayleigh.value = 2.4;
+su.mieCoefficient.value = 0.006;
+su.mieDirectionalG.value = 0.86;
+const sunDir = new THREE.Vector3(-0.72, 0.14, -0.6).normalize();
+su.sunPosition.value.copy(sunDir);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.add(sky);
+scene.environment = pmrem.fromScene(envScene).texture;
+scene.add(sky);
+
+scene.add(new THREE.HemisphereLight(0xffd2a0, 0x3b4526, 0.7));
+const sun = new THREE.DirectionalLight(0xffa860, 5);
+sun.position.copy(sunDir).multiplyScalar(90);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+// Post-processing
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.45, 1.2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+let quality = 'high';
+
+/* ================= Procedural textures ================= */
+function canvasTex(w, h, draw, rep = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.anisotropy = 8;
+  return t;
+}
+function blotches(g, w, h, n, rgb, a0, a1, r0, r1) {
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = `rgba(${rgb},${rand(a0, a1)})`;
+    g.beginPath(); g.arc(rand(0, w), rand(0, h), rand(r0, r1), 0, 7); g.fill();
+  }
+}
+const brickTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#5e4033'; g.fillRect(0, 0, w, h);
+  const rows = 8, bh = h / rows, bw = w / 4;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * bw / 2;
+    for (let c = -1; c < 5; c++) {
+      const v = rand(-28, 22);
+      g.fillStyle = `rgb(${168 + v},${76 + v * 0.6},${48 + v * 0.4})`;
+      g.fillRect(c * bw + off + 2, r * bh + 2, bw - 4, bh - 4);
+      g.fillStyle = `rgba(30,18,10,${rand(0, 0.3)})`;
+      g.fillRect(c * bw + off + 2, r * bh + 2, bw - 4, bh - 4);
+    }
+  }
+  blotches(g, w, h, 45, '55,70,35', 0.04, 0.16, 6, 34);
+});
+const plasterTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#e4dccb'; g.fillRect(0, 0, w, h);
+  blotches(g, w, h, 120, '120,110,95', 0.03, 0.12, 4, 30);
+  for (let i = 0; i < 18; i++) {
+    const x = rand(0, w), gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, 'rgba(60,55,45,0.25)'); gr.addColorStop(1, 'rgba(60,55,45,0)');
+    g.fillStyle = gr; g.fillRect(x, 0, rand(2, 8), rand(40, h));
+  }
+});
+const tileTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#7a2a12'; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 10; c++) {
+    const v = rand(-20, 20);
+    g.fillStyle = `rgb(${200 + v},${92 + v},${34})`;
+    g.fillRect(c * 26 + (r % 2) * 13, r * 22, 23, 19);
+  }
+  g.fillStyle = '#2f6b3a'; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14);
+});
+const stoneTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#8e6a4e'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 64) {
+    const v = rand(-20, 20);
+    g.fillStyle = `rgb(${140 + v},${104 + v},${78 + v})`;
+    g.fillRect(x + ((y / 32) % 2) * 32 + 2, y + 2, 60, 28);
+  }
+  blotches(g, w, h, 300, '60,35,20', 0.05, 0.25, 1, 4);
+}, 14);
+const grassTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#5d7a32'; g.fillRect(0, 0, w, h);
+  blotches(g, w, h, 900, '90,120,45', 0.2, 0.5, 1, 4);
+  blotches(g, w, h, 300, '140,120,60', 0.1, 0.3, 2, 8);
+}, 90);
+const spriteTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+
+const M = {
+  brick:   new THREE.MeshStandardMaterial({ map: brickTex, bumpMap: brickTex, bumpScale: 1.5, roughness: 0.92, envMapIntensity: 0.5 }),
+  plaster: new THREE.MeshStandardMaterial({ map: plasterTex, bumpMap: plasterTex, roughness: 0.85, envMapIntensity: 0.5 }),
+  stone:   new THREE.MeshStandardMaterial({ color: 0x9c8064, map: stoneTex, roughness: 0.95, envMapIntensity: 0.4 }),
+  roof:    new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.55, envMapIntensity: 0.7 }),
+  gold:    new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 1, roughness: 0.25, envMapIntensity: 1.4 }),
+  lacquer: new THREE.MeshStandardMaterial({ color: 0x8a1f17, roughness: 0.45, envMapIntensity: 0.7 }),
+};
+
+/* ================= World decoration (static) ================= */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200),
+  new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1, envMapIntensity: 0.3 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const court = new THREE.Mesh(new THREE.PlaneGeometry(64, 34), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.95, envMapIntensity: 0.3 }));
+court.rotation.x = -Math.PI / 2; court.position.set(0, 0.01, -2); court.receiveShadow = true; scene.add(court);
+
+const river = new THREE.Mesh(new THREE.PlaneGeometry(1200, 26),
+  new THREE.MeshStandardMaterial({ color: 0x2c5862, roughness: 0.06, metalness: 0.35, envMapIntensity: 1.3 }));
+river.rotation.x = -Math.PI / 2; river.position.set(0, 0.03, -42); scene.add(river);
+
+const deco = new THREE.Group(); scene.add(deco);
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2c20, roughness: 1 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x3e5d22, roughness: 0.9, side: THREE.DoubleSide });
+const leafGeo = new THREE.CircleGeometry(1.4, 10, -Math.PI * 0.45, Math.PI * 0.9);
+function sugarPalm(x, z, h) { // ต้นตาล
+  const g = new THREE.Group();
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, h, 7), trunkMat);
+  t.position.y = h / 2; t.castShadow = true; g.add(t);
+  for (let i = 0; i < 16; i++) {
+    const l = new THREE.Mesh(leafGeo, leafMat);
+    l.position.y = h;
+    l.rotation.set(rand(-0.9, 0.5), (i / 16) * Math.PI * 2, 0, 'YXZ');
+    l.translateZ(0.6); l.castShadow = true; g.add(l);
+  }
+  g.position.set(x, 0, z); deco.add(g);
+}
+function bushTree(x, z, s) {
+  const g = new THREE.Group();
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.4 * s, 3 * s, 7), trunkMat);
+  t.position.y = 1.5 * s; t.castShadow = true; g.add(t);
+  const lm = new THREE.MeshStandardMaterial({ color: 0x46672a, roughness: 1, flatShading: true });
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(1.4, 2.2) * s, 1), lm);
+    b.position.set(rand(-1.2, 1.2) * s, (3.4 + rand(0, 1.4)) * s, rand(-1.2, 1.2) * s);
+    b.castShadow = true; g.add(b);
+  }
+  g.position.set(x, 0, z); deco.add(g);
+}
+function distantPrang(x, z, s) {
+  const g = new THREE.Group(); let y = 0;
+  [[6, 4], [4.6, 4], [3.4, 4], [2.4, 3]].forEach(([w, h]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w * s, h * s, w * s), M.brick);
+    m.position.y = (y + h / 2) * s; g.add(m); y += h;
+  });
+  const c = new THREE.Mesh(new THREE.ConeGeometry(1.4 * s, 5 * s, 8), M.brick);
+  c.position.y = (y + 2.5) * s; g.add(c);
+  g.position.set(x, 0, z); deco.add(g);
+}
+for (let i = 0; i < 26; i++) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  sugarPalm(side * rand(24, 60), rand(-34, 20), rand(9, 14));
+}
+for (let i = 0; i < 14; i++) sugarPalm(rand(-90, 90), rand(-62, -54), rand(10, 15));
+for (let i = 0; i < 8; i++) bushTree((Math.random() < 0.5 ? -1 : 1) * rand(22, 45), rand(-25, 12), rand(0.9, 1.4));
+distantPrang(-60, -110, 2.2); distantPrang(-20, -140, 2.8); distantPrang(45, -120, 2.4); distantPrang(110, -160, 3);
+
+/* ================= Physics ================= */
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0), allowSleep: true });
+world.broadphase = new CANNON.SAPBroadphase(world);
+world.solver.iterations = 8;
+world.defaultContactMaterial.friction = 0.6;
+world.defaultContactMaterial.restitution = 0.05;
+world.addBody(new CANNON.Body({ type: CANNON.Body.STATIC, shape: new CANNON.Plane(),
+  quaternion: new CANNON.Quaternion().setFromEuler(-Math.PI / 2, 0, 0) }));
+
+/* ================= Destructible structures ================= */
+let objects = [];
+const meshList = [];
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const cylCache = new Map();
+function cylGeo(rt, rb, h) {
+  const k = `${rt}|${rb}|${h}`;
+  if (!cylCache.has(k)) cylCache.set(k, new THREE.CylinderGeometry(rt, rb, h, 18));
+  return cylCache.get(k);
+}
+function register(mesh, body, value) {
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh); world.addBody(body);
+  body.sleepSpeedLimit = 0.25; body.sleepTimeLimit = 0.6;
+  body.sleep(); // นิ่งจนกว่าจะโดนโจมตี
+  const o = { mesh, body, start: body.position.clone(), counted: false, value, baseMat: mesh.material };
+  mesh.position.copy(body.position); mesh.quaternion.copy(body.quaternion);
+  mesh.userData.obj = o;
+  objects.push(o); meshList.push(mesh);
+  return o;
+}
+function addBox(x, y, z, sx, sy, sz, mat, value = 1, rx = 0, rz = 0) {
+  const mesh = new THREE.Mesh(boxGeo, mat); mesh.scale.set(sx, sy, sz);
+  const body = new CANNON.Body({ mass: sx * sy * sz,
+    shape: new CANNON.Box(new CANNON.Vec3(sx / 2 * 0.98, sy / 2, sz / 2 * 0.98)), position: new CANNON.Vec3(x, y, z) });
+  body.quaternion.setFromEuler(rx, 0, rz);
+  return register(mesh, body, value);
+}
+function addCyl(x, y, z, rt, rb, h, mat, value = 1) {
+  const mesh = new THREE.Mesh(cylGeo(rt, rb, h), mat);
+  const r = (rt + rb) / 2;
+  const body = new CANNON.Body({ mass: Math.PI * r * r * h, shape: new CANNON.Cylinder(rt, rb, h, 10), position: new CANNON.Vec3(x, y, z) });
+  return register(mesh, body, value);
+}
+function ringOfBlocks(cx, cz, w, y, u, mat) {
+  for (let i = 0; i < w; i++) for (let j = 0; j < w; j++) {
+    if (w > 2 && i > 0 && i < w - 1 && j > 0 && j < w - 1) continue;
+    addBox(cx + (i - (w - 1) / 2) * u, y + u / 2, cz + (j - (w - 1) / 2) * u, u, u, u, mat);
+  }
+}
+function porches(cx, cz, w, u) { // มุขทั้งสี่ทิศ
+  const d = (w / 2) * u + 0.45 * u;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const sx = dx ? 0.9 * u : 1.6 * u, sz = dz ? 0.9 * u : 1.6 * u;
+    addBox(cx + dx * d, u, cz + dz * d, sx, 2 * u, sz, M.brick);
+    addBox(cx + dx * d, 2.15 * u, cz + dz * d, sx + 0.2, 0.3 * u, sz + 0.2, M.roof);
+  }
+}
+function buildPrang(cx, cz, tiers, u = 1) { // ปรางค์
+  let y = 0;
+  tiers.forEach(([w, floors], ti) => {
+    for (let f = 0; f < floors; f++) { ringOfBlocks(cx, cz, w, y, u, M.brick); y += u; }
+    if (ti === 0 && w >= 5) porches(cx, cz, w, u);
+    addBox(cx, y + 0.1 * u, cz, w * u + 0.3, 0.2 * u, w * u + 0.3, M.stone);
+    y += 0.2 * u;
+  });
+  let r = 0.9 * u;
+  for (let i = 0; i < 3; i++) { addCyl(cx, y + 0.35 * u, cz, r * 0.85, r, 0.7 * u, M.brick); y += 0.7 * u; r *= 0.75; }
+  addCyl(cx, y + 0.7 * u, cz, 0.04, r * 0.8, 1.4 * u, M.gold, 5); // นภศูล
+}
+function buildChedi(cx, cz, u = 1, mat = M.plaster) { // เจดีย์ทรงระฆัง
+  let y = 0;
+  for (const w of [5, 4]) {
+    ringOfBlocks(cx, cz, w, y, u, M.brick); y += u;
+    addBox(cx, y + 0.1 * u, cz, w * u + 0.2, 0.2 * u, w * u + 0.2, M.stone); y += 0.2 * u;
+  }
+  for (const r of [1.6, 1.4, 1.2]) { addCyl(cx, y + 0.25 * u, cz, r * u, r * u, 0.5 * u, mat); y += 0.5 * u; }
+  addCyl(cx, y + 1.1 * u, cz, 0.75 * u, 1.25 * u, 2.2 * u, mat, 2); y += 2.2 * u; // องค์ระฆัง
+  addBox(cx, y + 0.3 * u, cz, 1.0 * u, 0.6 * u, 1.0 * u, mat); y += 0.6 * u;     // บัลลังก์
+  let r = 0.45 * u;
+  for (let i = 0; i < 5; i++) { addCyl(cx, y + 0.25 * u, cz, r * 0.85, r, 0.5 * u, mat); y += 0.5 * u; r *= 0.82; } // ปล้องไฉน
+  addCyl(cx, y + 0.6 * u, cz, 0.03, r, 1.2 * u, M.gold, 5);
+}
+function buildWihan(cx, cz, len = 8, wid = 5) { // วิหาร
+  const h = 3, u = 1;
+  for (let f = 0; f < h; f++) {
+    for (let i = 0; i < len; i++) {
+      const x = cx + (i - (len - 1) / 2) * u;
+      const isDoor = f < 2 && Math.abs(i - (len - 1) / 2) < 1;
+      if (!isDoor) addBox(x, f + 0.5, cz + (wid - 1) / 2, u, u, u, M.plaster);
+      addBox(x, f + 0.5, cz - (wid - 1) / 2, u, u, u, M.plaster);
+    }
+    for (let j = 1; j < wid - 1; j++) {
+      const z = cz + (j - (wid - 1) / 2) * u;
+      addBox(cx - (len - 1) / 2, f + 0.5, z, u, u, u, M.plaster);
+      addBox(cx + (len - 1) / 2, f + 0.5, z, u, u, u, M.plaster);
+    }
+  }
+  // เสาแดงหน้ามุข
+  for (let i = 0; i < 4; i++) addCyl(cx + (i - 1.5) * (len / 4), 1.3, cz + wid / 2 + 0.6, 0.22, 0.22, 2.6, M.lacquer);
+  // หลังคาจั่ว
+  const ang = THREE.MathUtils.degToRad(32), t = 0.2, wallOuter = wid / 2, run = wid / 2 + 1.0;
+  const W = run / Math.cos(ang) - 0.15, L = len + 2;
+  const yc = h + t / (2 * Math.cos(ang)) + (wallOuter - run / 2) * Math.tan(ang);
+  addBox(cx, yc, cz + run / 2 + 0.07, L, t, W, M.roof, 1, ang, 0);
+  addBox(cx, yc, cz - run / 2 - 0.07, L, t, W, M.roof, 1, -ang, 0);
+  const ridgeY = yc + (run / 2) * Math.tan(ang) + 0.15;
+  addBox(cx, ridgeY, cz, L, 0.15, 0.3, M.gold, 3);
+  for (const s of [-1, 1]) addBox(cx + s * L / 2, ridgeY + 0.5, cz, 0.15, 0.9, 0.15, M.gold, 5, 0, s * 0.35); // ช่อฟ้า
+}
+function buildWall(x1, z1, x2, z2, h = 2, gate = false, mat = M.plaster) { // กำแพงใบเสมา
+  const len = Math.hypot(x2 - x1, z2 - z1), n = Math.round(len);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
+    const mid = Math.abs(t - 0.5) * len < 1.6;
+    for (let f = 0; f < h; f++) if (!(gate && mid && f < 2)) addBox(x, f + 0.5, z, 1, 1, 1, mat);
+    if (i % 2 === 0 && !(gate && mid && h <= 2)) addBox(x, h + 0.35, z, 0.6, 0.7, 0.6, mat);
+  }
+}
+function buildFortTower(x, z, r, floors) { // ป้อม
+  for (let f = 0; f < floors; f++) addCyl(x, f + 0.5, z, r, r, 1, M.plaster);
+  addCyl(x, floors + 0.7, z, 0.05, r * 1.15, 1.4, M.roof, 2);
+}
+
+/* ================= ปืนใหญ่ / ธงชัย ================= */
+M.iron = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0.85, roughness: 0.35, envMapIntensity: 1 });
+M.wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 });
+M.flag = new THREE.MeshStandardMaterial({ color: 0xb01e1e, emissive: 0x401010, roughness: 0.6, side: THREE.DoubleSide });
+const cannons = [], targets = [];
+function addCannon(x, y, z) {
+  const carriage = addBox(x, y + 0.25, z, 0.9, 0.5, 1.3, M.wood, 3);
+  const mat = M.iron.clone();
+  const mesh = new THREE.Mesh(cylGeo(0.17, 0.26, 1.7), mat);
+  const body = new CANNON.Body({ mass: 1.2, shape: new CANNON.Cylinder(0.17, 0.26, 1.7, 10), position: new CANNON.Vec3(x, y + 0.72, z + 0.2) });
+  body.quaternion.setFromEuler(Math.PI / 2, 0, 0); // ปากกระบอกหันมาทางผู้เล่น (+z)
+  const barrel = register(mesh, body, 4);
+  cannons.push({ barrel, carriage, mat, cd: rand(3, 6.5), alive: true });
+}
+function buildBattery(x, z, h) { // ป้อมปืนก่ออิฐ
+  for (let f = 0; f < h; f++) ringOfBlocks(x, z, 2, f, 1, M.brick);
+  addBox(x, h + 0.1, z, 2.3, 0.2, 2.3, M.stone);
+  addCannon(x, h + 0.2, z);
+}
+function addFlag(x, z) { // ธงชัยบนแท่น = เป้าหมายหลักบางด่าน
+  for (let f = 0; f < 2; f++) ringOfBlocks(x, z, 2, f, 1, M.brick);
+  addBox(x, 2.1, z, 2.3, 0.2, 2.3, M.stone);
+  const pole = addCyl(x, 5.2, z, 0.08, 0.12, 6, M.wood, 5);
+  addBox(x + 0.75, 7.5, z, 1.4, 0.9, 0.06, M.flag, 5);
+  targets.push(pole);
+}
+
+/* ================= ฉาก (เวลา/อากาศ) ================= */
+const stars = (() => {
+  const n = 1500, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const v = new THREE.Vector3(rand(-1, 1), rand(0.05, 1), rand(-1, 1)).normalize().multiplyScalar(2000);
+    p.set([v.x, v.y, v.z], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const s = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9 }));
+  s.visible = false; scene.add(s); return s;
+})();
+const hemi = scene.children.find(o => o.isHemisphereLight);
+const SCENES = {
+  dusk:  { sun: [-0.72, 0.14, -0.6], turb: 10, ray: 2.4, mie: 0.006, light: [0xffa860, 5], hemi: [0xffd2a0, 0x3b4526, 0.7], fog: [0xc4875a, 0.0038], exp: 0.5 },
+  dawn:  { sun: [0.65, 0.07, -0.7], turb: 5, ray: 3.2, mie: 0.008, light: [0xffb8a0, 3.6], hemi: [0xffd8e6, 0x40503a, 0.8], fog: [0xd2a8a8, 0.0075], exp: 0.55 },
+  night: { sun: [0.2, -0.25, -1], turb: 2, ray: 0.4, mie: 0.002, light: [0x8fa8ff, 1.6], hemi: [0x3a4a7a, 0x101018, 0.55], fog: [0x101626, 0.0055], exp: 0.75, moon: [0.45, 0.5, -0.6], stars: true },
+  storm: { sun: [-0.3, 0.1, -0.6], turb: 20, ray: 0.3, mie: 0.03, light: [0x9aa6bc, 1.6], hemi: [0x6a7488, 0x202420, 0.8], fog: [0x3a4048, 0.012], exp: 0.42, rain: true },
+};
+let curScene = null;
+function applyScene(name) {
+  const S = SCENES[name]; curScene = S;
+  const sd = new THREE.Vector3(...S.sun).normalize();
+  su.sunPosition.value.copy(sd); su.turbidity.value = S.turb; su.rayleigh.value = S.ray; su.mieCoefficient.value = S.mie;
+  envScene.add(sky); scene.environment = pmrem.fromScene(envScene).texture; scene.add(sky);
+  sunDir.copy(new THREE.Vector3(...(S.moon || S.sun)).normalize());
+  sun.position.copy(sunDir).multiplyScalar(90);
+  sun.color.set(S.light[0]); sun.intensity = S.light[1];
+  hemi.color.set(S.hemi[0]); hemi.groundColor.set(S.hemi[1]); hemi.intensity = S.hemi[2];
+  scene.fog.color.set(S.fog[0]); scene.fog.density = S.fog[1];
+  renderer.toneMappingExposure = S.exp;
+  stars.visible = !!S.stars;
+}
+
+/* ================= บอส: ยักษ์ทวารบาล ================= */
+const boss = { active: false, meshes: [] };
+function spawnBoss(kind) {
+  const gold = kind === 'gold', S = gold ? 1.25 : 1;
+  const mat = gold ? M.gold : new THREE.MeshStandardMaterial({ color: 0x8a8378, map: stoneTex, roughness: 0.9 });
+  const skin = gold ? new THREE.MeshStandardMaterial({ color: 0x1f7a4a, roughness: 0.5, metalness: 0.3 }) : mat;
+  const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 0.6, 0.2) });
+  const g = new THREE.Group(), meshes = [];
+  const box = (parent, w, h, d, x, y, z, m) => {
+    const mesh = new THREE.Mesh(boxGeo, m); mesh.scale.set(w, h, d); mesh.position.set(x, y, z);
+    mesh.castShadow = true; parent.add(mesh); meshes.push(mesh); return mesh;
+  };
+  const limb = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); return p; };
+  const legL = limb(-1.1, 5, 0), legR = limb(1.1, 5, 0);
+  box(legL, 1.5, 5, 1.5, 0, -2.5, 0, skin); box(legR, 1.5, 5, 1.5, 0, -2.5, 0, skin);
+  box(g, 4.2, 1.2, 2.6, 0, 5.4, 0, M.lacquer);                 // ผ้านุ่ง
+  box(g, 4, 4.2, 2.4, 0, 8, 0, skin);                            // ลำตัว
+  box(g, 4.4, 0.6, 2.6, 0, 9.9, 0, gold ? M.lacquer : M.gold);  // สังวาล
+  box(g, 2.1, 2.1, 2.1, 0, 11.3, 0, skin);                       // ศีรษะ
+  box(g, 0.45, 0.3, 0.1, -0.45, 11.5, 1.06, eyeMat); box(g, 0.45, 0.3, 0.1, 0.45, 11.5, 1.06, eyeMat);
+  box(g, 0.25, 0.5, 0.1, -0.5, 10.6, 1.06, M.plaster); box(g, 0.25, 0.5, 0.1, 0.5, 10.6, 1.06, M.plaster); // เขี้ยว
+  for (let i = 0; i < 3; i++) { // ชฎา
+    const c = new THREE.Mesh(new THREE.ConeGeometry(1.1 - i * 0.3, 1.4, 8), M.gold);
+    c.position.set(0, 12.9 + i * 1.0, 0); c.castShadow = true; g.add(c); meshes.push(c);
+  }
+  const armL = limb(-2.6, 9.6, 0), armR = limb(2.6, 9.6, 0);
+  box(armL, 1.2, 4.4, 1.2, 0, -2.2, 0, skin); box(armR, 1.2, 4.4, 1.2, 0, -2.2, 0, skin);
+  const club = new THREE.Mesh(cylGeo(0.35, 0.55, 5.5), gold ? M.gold : M.wood);
+  club.position.set(0, -4.2, 1.6); club.rotation.x = Math.PI / 2.4; club.castShadow = true; armR.add(club); meshes.push(club);
+  g.scale.setScalar(S); g.position.set(0, 0, -8); scene.add(g);
+  const aura = new THREE.Mesh(new THREE.SphereGeometry(9 * S, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 1.8, 0.3),
+    transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  aura.position.y = 7 * S; g.add(aura);
+  for (const m of meshes) m.userData.boss = true;
+  Object.assign(boss, { active: true, dead: false, kind, gold, S, g, meshes, legL, legR, armL, armR, aura, eyeMat,
+    hp: gold ? 950 : 480, maxHp: gold ? 950 : 480, t: 0, cd: 4, wind: 0, flash: 0, phase: 1, auraOn: false, auraT: 0, R: 2.8 * S,
+    name: gold ? 'พญายักษ์ทองคำ' : 'ยักษ์ทวารบาลศิลา' });
+  $('bossName').textContent = boss.name; $('bossBar').style.display = 'block';
+}
+function clearBoss() {
+  if (boss.g) scene.remove(boss.g);
+  boss.active = false; boss.meshes = []; $('bossBar').style.display = 'none';
+}
+
+/* ================= 10 ด่าน (ยากขึ้นตามลำดับ) ================= */
+const LEVELS = [
+  { form: 'มกรพยุหะ (ทัพมังกร)', omen: 'mana', say: 'วันนี้พี่จะตีเอากรุงศรี! ทัพหน้า บุก!', name: 'ค่ายหน้าป้อม', scene: 'dusk', time: 120, goal: { type: 'destroy', pct: 0.6 },
+    missions: [{ type: 'cannons' }, { type: 'nohit', n: 3 }],
+    build() {
+      buildWall(-9, 4, 9, 4, 2, true);
+      buildFortTower(-10.5, 4, 1.3, 3); buildFortTower(10.5, 4, 1.3, 3);
+      buildWihan(0, -4, 8, 5);
+      addCannon(-4, 2, 4); addCannon(4, 2, 4);
+    } },
+  { form: 'ครุฑพยุหะ (ทัพครุฑ)', omen: 'cd', say: 'ยอดปรางค์ทองนั่น พี่จะสอยลงมาให้หมด', name: 'วัดมหาธาตุ', scene: 'dusk', time: 120, goal: { type: 'destroy', pct: 0.7 },
+    missions: [{ type: 'gold' }, { type: 'combo', n: 40 }],
+    build() {
+      buildPrang(0, -4, [[5, 3], [4, 3], [3, 2], [2, 2]]);
+      buildChedi(-10, 0, 0.8); buildChedi(10, 0, 0.8);
+      buildWall(-14, 9, 14, 9, 1, true, M.brick);
+      buildBattery(-16, -6, 2); buildBattery(16, -6, 2); addCannon(-9, 1, 9);
+    } },
+  { form: 'นาคพยุหะ (ทัพนาค)', omen: 'hp', say: 'ปืนริมน้ำยิงมาเท่าไหร่ พี่ก็หลบได้', name: 'ป้อมปากน้ำ (ราตรี)', scene: 'night', riverZ: 15, time: 130, goal: { type: 'cannons' },
+    missions: [{ type: 'nohit', n: 3 }, { type: 'dodge', n: 4 }],
+    build() {
+      buildWall(-14, 2, 14, 2, 3, true);
+      buildFortTower(-16, 2, 1.5, 4); buildFortTower(16, 2, 1.5, 4);
+      for (const x of [-11, -5, 5, 11]) addCannon(x, 3, 2);
+      buildBattery(-8, -10, 4); buildBattery(8, -10, 4);
+      buildWihan(0, -9, 8, 5);
+    } },
+  { form: 'ปทุมพยุหะ (ทัพบัวบาน)', omen: 'coin', say: 'ฤกษ์รุ่งอรุณดีนัก ตีให้แตกก่อนตะวันสูง', name: 'วัดพระศรีสรรเพชญ์ (รุ่งอรุณ)', scene: 'dawn', time: 135, goal: { type: 'destroy', pct: 0.7 },
+    missions: [{ type: 'gold' }, { type: 'reflect', n: 1 }],
+    build() {
+      buildChedi(-9, -6, 1); buildChedi(0, -6, 1); buildChedi(9, -6, 1);
+      buildWihan(0, 5, 10, 5);
+      buildBattery(-16, 0, 3); buildBattery(16, 0, 3); buildBattery(-6, -15, 4); buildBattery(6, -15, 4);
+    } },
+  { form: 'จักรพยุหะ (ทัพวงจักร)', omen: 'hp', say: 'ยักษ์ตัวเท่าภูเขา ก็ขวางทัพพี่ไม่ได้!', name: 'บอส · ยักษ์ทวารบาลศิลา', scene: 'storm', boss: 'stone', time: 150, goal: { type: 'boss' },
+    missions: [{ type: 'fast', t: 110 }, { type: 'noshield' }],
+    build() {
+      buildPrang(-13, -12, [[3, 2], [2, 2]], 0.9); buildPrang(13, -12, [[3, 2], [2, 2]], 0.9);
+      buildBattery(-17, 3, 2); buildBattery(17, 3, 2);
+    } },
+  { form: 'สกุณพยุหะ (ทัพปีกนก)', omen: 'cd', say: 'ครึ่งทางแล้ว อีกนิดเดียวกรุงศรีเป็นของพี่', name: 'วัดไชยวัฒนาราม', scene: 'dusk', time: 150, goal: { type: 'destroy', pct: 0.7 },
+    missions: [{ type: 'combo', n: 80 }, { type: 'nohit', n: 3 }, { type: 'cannons' }],
+    build() {
+      buildPrang(0, -6, [[5, 3], [4, 3], [3, 3], [2, 2]]);
+      for (const [x, z] of [[-9, -12], [9, -12], [-9, 1], [9, 1]]) buildPrang(x, z, [[3, 2], [2, 2]], 0.9);
+      buildWall(-13, 6, 13, 6, 2, true, M.brick);
+      for (const x of [-10, -4, 4, 10]) addCannon(x, 2, 6);
+      buildBattery(0, -17, 5);
+    } },
+  { form: 'สิงหพยุหะ (ทัพราชสีห์)', omen: 'mana', say: 'พายุแรงแค่ไหน กำแพงพระนครก็ต้องพัง', name: 'กำแพงพระนคร (พายุ)', scene: 'storm', time: 150, goal: { type: 'cannons' },
+    missions: [{ type: 'dodge', n: 8 }, { type: 'nometeor' }],
+    build() {
+      buildWall(-20, 3, 20, 3, 4, true);
+      buildFortTower(-22, 3, 1.8, 5); buildFortTower(22, 3, 1.8, 5);
+      for (const x of [-17, -11, -5, 5, 11, 17]) addCannon(x, 4, 3);
+      buildBattery(-6, -12, 5); buildBattery(6, -12, 5);
+    } },
+  { form: 'ตรีศูลพยุหะ (ทัพตรีศูล)', omen: 'coin', say: 'ราตรีนี้ ทัพอังวะไม่หลับไม่นอน', name: 'พระราชวังบวร (ราตรี)', scene: 'night', time: 150, goal: { type: 'destroy', pct: 0.75 },
+    missions: [{ type: 'gold' }, { type: 'fast', t: 120 }],
+    build() {
+      buildWall(-14, 8, 14, 8, 2, true);
+      buildWihan(-6, -2, 8, 5); buildWihan(7, -2, 8, 5);
+      buildChedi(0, -12, 0.9);
+      addCannon(-9, 2, 8); addCannon(9, 2, 8);
+      buildBattery(-14, -8, 3); buildBattery(14, -8, 3);
+    } },
+  { form: 'อัคนีพยุหะ (ทัพเพลิง)', omen: 'cd', say: 'โค่นธงชัยเมื่อไหร่ กรุงศรีก็สิ้นขวัญ', name: 'พระราชวังหลวง · โค่นธงชัย', scene: 'dawn', time: 160, goal: { type: 'target' },
+    missions: [{ type: 'combo', n: 120 }, { type: 'nohit', n: 3 }],
+    build() {
+      buildWall(-12, 7, 12, 7, 3, true);
+      buildFortTower(-14, 7, 1.5, 4); buildFortTower(14, 7, 1.5, 4);
+      buildWihan(0, -4, 12, 6);
+      buildChedi(-11, -11, 0.8); buildChedi(11, -11, 0.8);
+      for (const x of [-9, -5, 5, 9]) addCannon(x, 3, 7);
+      buildBattery(-7, -17, 4); buildBattery(7, -17, 4);
+      addFlag(-4, -13); addFlag(4, -13);
+    } },
+  { form: 'มหาจักรีพยุหะ (ทัพจักรพรรดิ)', omen: 'hp', say: 'พญายักษ์ทองคำ... ด่านสุดท้ายแล้ว วันนี้พี่จะตีเอากรุงศรี!', name: 'บอสสุดท้าย · พญายักษ์ทองคำ', scene: 'storm', boss: 'gold', time: 180, goal: { type: 'boss' },
+    missions: [{ type: 'reflect', n: 2 }, { type: 'nohit', n: 4 }],
+    build() {
+      buildPrang(0, -18, [[5, 2], [4, 2], [3, 2], [2, 2]]);
+      buildBattery(-15, -4, 3); buildBattery(15, -4, 3);
+    } },
+];
+
+/* ================= Particles ================= */
+class Particles {
+  constructor(max, size, additive) {
+    this.max = max; this.i = 0;
+    this.pos = new Float32Array(max * 3).fill(-9999);
+    this.vel = new Float32Array(max * 3);
+    this.col = new Float32Array(max * 4);
+    this.base = new Float32Array(max * 4);
+    this.life = new Float32Array(max); this.maxLife = new Float32Array(max);
+    this.grav = new Float32Array(max); this.drag = new Float32Array(max);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage));
+    this.geo = g;
+    this.points = new THREE.Points(g, new THREE.PointsMaterial({ size, map: spriteTex, vertexColors: true, transparent: true,
+      depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true }));
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+  }
+  emit(x, y, z, vx, vy, vz, r, g, b, a, life, grav = 0, drag = 0.97) {
+    const i = this.i; this.i = (i + 1) % this.max;
+    const k = i * 3, c = i * 4;
+    this.pos[k] = x; this.pos[k + 1] = y; this.pos[k + 2] = z;
+    this.vel[k] = vx; this.vel[k + 1] = vy; this.vel[k + 2] = vz;
+    this.base[c] = r; this.base[c + 1] = g; this.base[c + 2] = b; this.base[c + 3] = a;
+    this.life[i] = this.maxLife[i] = life; this.grav[i] = grav; this.drag[i] = drag;
+  }
+  clear() { this.life.fill(0); for (let i = 0; i < this.max; i++) { this.pos[i * 3 + 1] = -9999; this.col[i * 4 + 3] = 0; } }
+  update(dt) {
+    for (let i = 0; i < this.max; i++) {
+      if (this.life[i] <= 0) continue;
+      this.life[i] -= dt;
+      const k = i * 3, c = i * 4;
+      if (this.life[i] <= 0) { this.pos[k + 1] = -9999; this.col[c + 3] = 0; continue; }
+      this.vel[k + 1] -= this.grav[i] * dt;
+      const d = Math.pow(this.drag[i], dt * 60);
+      this.vel[k] *= d; this.vel[k + 1] *= d; this.vel[k + 2] *= d;
+      this.pos[k] += this.vel[k] * dt; this.pos[k + 1] += this.vel[k + 1] * dt; this.pos[k + 2] += this.vel[k + 2] * dt;
+      const f = this.life[i] / this.maxLife[i];
+      this.col[c] = this.base[c]; this.col[c + 1] = this.base[c + 1] * (0.4 + 0.6 * f); this.col[c + 2] = this.base[c + 2];
+      this.col[c + 3] = this.base[c + 3] * f;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.color.needsUpdate = true;
+  }
+}
+const glow = new Particles(4000, 0.7, true);
+const dust = new Particles(2500, 1.6, false);
+const smoke = new Particles(1800, 3.4, false);
+function burst(p, n, speed, rgb, life, grav, sys = glow, a = 1) {
+  for (let i = 0; i < n; i++) {
+    const v = new THREE.Vector3(rand(-1, 1), rand(-0.3, 1), rand(-1, 1)).normalize().multiplyScalar(rand(0.2, 1) * speed);
+    sys.emit(p.x, p.y, p.z, v.x, v.y, v.z, rgb[0], rgb[1], rgb[2], a, rand(life * 0.5, life), grav);
+  }
+}
+
+/* ================= Lights pool / FX ================= */
+const lightPool = [];
+for (let i = 0; i < 4; i++) {
+  const L = new THREE.PointLight(0xffaa55, 0, 40, 2); scene.add(L);
+  lightPool.push({ L, t: 0, dur: 1, base: 0 });
+}
+function flash(p, color, intensity, dur) {
+  const s = lightPool.reduce((a, b) => (a.t < b.t ? a : b));
+  s.L.position.set(p.x, p.y + 1, p.z); s.L.color.set(color);
+  s.base = intensity; s.t = s.dur = dur;
+}
+const effects = [];   // ฟังก์ชันอัปเดตเอฟเฟกต์ return false = จบ
+let shake = 0;
+const addShake = v => { shake = Math.min(2.5, shake + v); };
+const scorches = [];
+function scorch(p, r) {
+  if (p.y > 2) return;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24),
+    new THREE.MeshBasicMaterial({ map: spriteTex, color: 0x140a04, transparent: true, opacity: 0.75, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.04 + scorches.length * 0.0005, p.z);
+  scene.add(m); scorches.push(m);
+  if (scorches.length > 40) scene.remove(scorches.shift());
+}
+// ---- ความสะใจ: slow-mo, FOV กระแทก, แฟลชจอ, ประกาศตัวใหญ่, ไฟลุกค้าง ----
+let timeScale = 1, slowT = 0, fovKick = 0;
+function slowmo(s, d) { timeScale = Math.min(timeScale, s); slowT = Math.max(slowT, d); }
+function screenFlash(a, color = '#fff') {
+  const f = $('flash'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = a;
+  requestAnimationFrame(() => { f.style.transition = 'opacity .4s'; f.style.opacity = 0; });
+}
+let sayTimer = null, sayLast = 0;
+function say(text, dur = 2800, force = true) {
+  const now = performance.now();
+  if (!force && now - sayLast < 6000) return;
+  sayLast = now;
+  $('sayLine').textContent = '“' + text + '”';
+  $('say').classList.add('show');
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').classList.remove('show'), dur);
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const SAY_HURT = ['เจ็บแค่นี้ พี่ไม่ถอย!', 'ปืนใหญ่อยุธยาแรงดีนี่', 'ยังไหว! ทัพอังวะไม่ถอย', 'ตั้งโล่ไว้! อย่าให้โดนอีก'];
+const SAY_COMBO = ['พังลงมาหมดแล้ว!', 'ใครจะต้านทัพพี่ได้!', 'ฤกษ์ดีจริงวันนี้!'];
+function announce(text) { const a = $('announce'); a.textContent = text; a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); }
+function punch(radius) {
+  addShake(radius * 0.12);
+  fovKick = Math.min(16, fovKick + radius * 0.9);
+  screenFlash(radius >= 6 ? 0.35 : 0.12, radius >= 6 ? '#ffd9a0' : '#fff');
+  if (radius >= 7) slowmo(0.25, 0.08 + radius * 0.01);
+}
+const fires = [];
+function updateFires(dt) {
+  for (let i = fires.length - 1; i >= 0; i--) {
+    const f = fires[i]; f.t -= dt;
+    const k = Math.min(1, f.t);
+    if (Math.random() < 0.9 * k) glow.emit(f.x + rand(-f.r, f.r), f.y, f.z + rand(-f.r, f.r), rand(-0.5, 0.5), rand(2, 5), rand(-0.5, 0.5), 4, 1.3, 0.25, 1, 0.6, -1);
+    if (Math.random() < 0.5 * k) smoke.emit(f.x + rand(-f.r, f.r), f.y + 1, f.z + rand(-f.r, f.r), rand(-0.4, 0.4), rand(2, 3.5), rand(-0.4, 0.4), 0.12, 0.1, 0.09, 0.55, 4, -0.3, 0.99);
+    if (f.t <= 0) fires.splice(i, 1);
+  }
+}
+const rain = new Particles(2500, 0.22, false);
+let thunderT = 5;
+function updateWeather(dt) {
+  if (!curScene?.rain) return;
+  for (let k = 0; k < 30; k++) rain.emit(player.x + rand(-35, 35), rand(18, 28), rand(-30, 34), -3, -45, 0, 0.75, 0.82, 0.95, 0.6, 0.9, 0, 1);
+  thunderT -= dt;
+  if (thunderT <= 0) { // ฟ้าแลบกลางพายุ
+    thunderT = rand(5, 11);
+    screenFlash(0.28, '#cfe0ff'); flash({ x: rand(-30, 30), y: 40, z: rand(-60, -20) }, 0xbfd4ff, 6000, 0.3);
+    setTimeout(() => sfx.play(2.5, 120, 'lowpass', 0.6, 40), rand(200, 900));
+  }
+}
+
+/* ================= Sound (WebAudio สังเคราะห์) ================= */
+const sfx = {
+  ctx: null,
+  init() {
+    if (this.ctx) return;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const len = this.ctx.sampleRate * 2, b = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = b;
+  },
+  play(dur, freq, type, vol, sweep) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(freq, t);
+    if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(c.destination); src.start(t); src.stop(t + dur);
+  },
+  tone(freq, dur, vol = 0.2) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+  },
+  boom(s = 1) { this.play(0.5 + s * 0.7, 500, 'lowpass', Math.min(0.9, 0.35 * s), 50); },
+  cannon() { this.play(1.1, 260, 'lowpass', 0.55, 40); this.play(0.15, 1800, 'highpass', 0.25); },
+  hurt() { this.play(0.7, 160, 'lowpass', 0.9, 30); this.tone(110, 0.4, 0.3); },
+  deny() { this.tone(180, 0.12, 0.15); },
+  zap() { this.play(0.3, 2500, 'highpass', 0.4); },
+  whoosh() { this.play(0.35, 600, 'bandpass', 0.35, 2600); },
+  buy() { [660, 880].forEach((f, i) => setTimeout(() => this.tone(f, 0.25), i * 80)); },
+  chime() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.tone(f, 0.6), i * 110)); },
+};
+
+/* ================= คูลดาวน์: ท่าแรง = รอนาน, ท่าเบา = รอสั้น ================= */
+const CD = { fire: 1.0, bolt: 0.8, slash: 0.7, grab: 0.6, tornado: 9, beam: 15, meteor: 22, dodge: 0.9, shield: 4 };
+const cdLeft = Object.fromEntries(Object.keys(CD).map(k => [k, 0]));
+const ready = id => cdLeft[id] <= 0;
+const useCd = id => { cdLeft[id] = CD[id] * (rage.on ? 0.5 : 1) * (omen() === 'cd' ? 0.85 : 1); };
+function deny(id) {
+  const el = document.querySelector(`.sp[data-id="${id}"]`);
+  if (el) { el.classList.add('deny'); setTimeout(() => el.classList.remove('deny'), 250); }
+  sfx.deny();
+}
+function updateCooldowns(dt) {
+  for (const k in cdLeft) {
+    cdLeft[k] = Math.max(0, cdLeft[k] - dt);
+    const el = document.querySelector(`.sp[data-id="${k}"]`); if (!el) continue;
+    const f = cdLeft[k] / CD[k];
+    el.classList.toggle('cooling', f > 0);
+    el.querySelector('.cd').style.width = f * 100 + '%';
+  }
+}
+
+/* ================= อัปเกรด & เศรษฐกิจ (เงิน = เบี้ย 🪙 ได้จากภารกิจ/ปืนใหญ่/จบด่าน เท่านั้น) ================= */
+const UP = { fire: 0, tornado: 0, slash: 0, bolt: 0, meteor: 0, mana: 0, armor: 0, life: 0 };
+let maxMana = 100, manaRegen = 8, maxHp = 100, hp = 100, coins = 0, lives = 3;
+const OMEN = { // ฤกษ์ตามคัมภีร์: แต่ละด่านได้พลังเสริมต่างกัน
+  mana: { name: 'ฤกษ์พฤหัสบดี', desc: 'มานาฟื้นเร็วขึ้น 40%' },
+  cd:   { name: 'ฤกษ์อังคารเดช', desc: 'คูลดาวน์ทุกท่าเร็วขึ้น 15%' },
+  hp:   { name: 'ฤกษ์เสาร์มั่น', desc: 'ขวัญทัพสูงสุด +25' },
+  coin: { name: 'ฤกษ์ศุกร์ลาภ', desc: 'ได้เบี้ยจบด่านเพิ่ม 25%' },
+};
+const omen = () => L()?.omen;
+function applyStats() {
+  maxMana = 100 + 25 * UP.mana; manaRegen = (8 + 2.5 * UP.mana) * (omen() === 'mana' ? 1.4 : 1);
+  maxHp = 100 + 35 * UP.armor + (omen() === 'hp' ? 25 : 0);
+}
+const SHOP = [
+  { id: 'fire',    name: 'เพลิงกาฬแตกกระจาย', desc: ['ลูกไฟแตกเป็น 3 ลูก', 'ลูกไฟแตกเป็น 5 ลูก'], cost: [350, 850] },
+  { id: 'tornado', name: 'พายุลากตึก',        desc: ['พายุเคลื่อนตามมือ ลากตึกไปได้', 'พายุใหญ่ขึ้น อยู่นานขึ้น'], cost: [400, 900] },
+  { id: 'slash',   name: 'ดาบวายุทะลุทะลวง',  desc: ['ใบดาบใหญ่ ทะลุหลายตึก ระเบิดตลอดทาง', 'ฟันดาบไขว้ 2 เล่ม'], cost: [350, 850] },
+  { id: 'bolt',    name: 'อสนีบาตลูกโซ่',     desc: ['ฟ้าผ่าต่อเนื่องอีก 2 จุด', 'ฟ้าผ่าต่อเนื่องอีก 4 จุด'], cost: [300, 750] },
+  { id: 'meteor',  name: 'ห่าฝนดาวตก',        desc: ['ดาวตกเพิ่มอีก 1 ดวง', 'ดาวตกเพิ่มอีก 2 ดวง'], cost: [450, 1000] },
+  { id: 'mana',    name: 'คลังพลังเวท',       desc: ['มานาสูงสุด +25 ฟื้นเร็วขึ้น', 'มานาสูงสุด +50 ฟื้นเร็วขึ้นอีก'], cost: [250, 650] },
+  { id: 'armor',   name: 'เกราะทัพอังวะ',     desc: ['ขวัญทัพ +35 โล่กินมานาน้อยลง', 'ขวัญทัพ +70 โล่ทนขึ้นอีก'], cost: [250, 650] },
+  { id: 'life',    name: 'เสบียงทัพ',          desc: ['เพิ่มทัพสำรอง +1', 'เพิ่มทัพสำรอง +1'], cost: [500, 900], once: true },
+];
+
+/* ================= Game state & HUD ================= */
+let state = 'menu', levelIdx = 0, timeLeft = 0, score = 0, combo = 0, lastHit = 0, counted = 0, total = 1;
+let mana = 100, lastFloat = 0, bannerTimer = null, paused = false, noHandT = 0;
+const lv = { hits: 0, maxCombo: 0, reflects: 0, dodges: 0, usedShield: false, usedMeteor: false, t0: 0, missions: [] };
+const L = () => LEVELS[levelIdx];
+function banner(title, sub = '', dur = 2200) {
+  $('bTitle').textContent = title; $('bSub').textContent = sub;
+  $('banner').classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => $('banner').classList.remove('show'), dur);
+}
+const rage = { v: 0, on: false, t: 0 };
+function spend(cost) {
+  if (rage.on) return true;
+  if (mana >= cost) { mana -= cost; return true; }
+  $('manaWrap').classList.add('low'); setTimeout(() => $('manaWrap').classList.remove('low'), 300);
+  return false;
+}
+function addRage(x) {
+  if (rage.on || state !== 'play') return;
+  rage.v = Math.min(1, rage.v + x);
+  if (rage.v >= 1) {
+    rage.on = true; rage.t = 8; say('ทัพอังวะ ไม่เคยถอย!', 2200);
+    announce('อิทธิฤทธิ์เต็มพิกัด!'); document.body.classList.add('rage');
+    screenFlash(0.55, '#ff5a00'); sfx.play(1.6, 220, 'lowpass', 0.8, 50); addShake(1);
+  }
+}
+function updateRage(dt) {
+  if (rage.on) {
+    rage.t -= dt; rage.v = Math.max(0, rage.t / 8); mana = maxMana;
+    if (rage.t <= 0) { rage.on = false; rage.v = 0; document.body.classList.remove('rage'); }
+  }
+  $('rageFill').style.width = rage.v * 100 + '%';
+}
+const SPELLS = [
+  { id: 'fire',    up: 'fire',    ic: '✊→🖐', name: 'เพลิงกาฬ',      desc: 'กำค้างชาร์จ แล้วแบมือ',               cost: '10-30' },
+  { id: 'bolt',    up: 'bolt',    ic: '☝️',    name: 'อสนีบาต',       desc: 'ชี้นิ้วชี้นิ้วเดียว',                    cost: 15 },
+  { id: 'slash',   up: 'slash',   ic: '🖐💨',  name: 'ดาบวายุ',       desc: 'แบมือแล้วปัดเร็วๆ',                    cost: 12 },
+  { id: 'tornado', up: 'tornado', ic: '✌️',    name: 'พายุวายุภักษ์', desc: 'ชูนิ้วชี้+นิ้วกลาง',                    cost: 35 },
+  { id: 'grab',                   ic: '🤏',    name: 'หัตถ์เทวา',      desc: 'ปลายนิ้วโป้งแตะปลายนิ้วชี้ ลากแล้วปล่อย', cost: '8/วิ' },
+  { id: 'beam',                   ic: '🙏→👐', name: 'ศรพรหมาสตร์',   desc: 'สองมือ: ประกบฝ่ามือแล้วแยกออก',         cost: 30, cls: 'two' },
+  { id: 'meteor',  up: 'meteor',  ic: '✊✊→🖐', name: 'ดาวตกมหากาฬ',  desc: 'สองมือ: กำชาร์จทั้งคู่ 1 วิ แล้วแบมือ',   cost: 60, cls: 'two' },
+  { id: 'dodge',                  ic: '👈 👉',  name: 'พริบตาหลบ',     desc: 'กำมือ กางนิ้วโป้งชี้ซ้าย/ขวา',          cost: 0, cls: 'def' },
+  { id: 'shield',                 ic: '🖐⏸',   name: 'โล่ยันต์',       desc: 'แบมือค้างนิ่ง (สูงสุด 2.5 วิ)',          cost: '12/วิ', cls: 'def' },
+];
+function renderBook() {
+  $('spells').innerHTML = SPELLS.map(s =>
+    `<div class="sp ${s.cls || ''}" data-id="${s.id}"><div class="ic">${s.ic}</div>
+     <div><b>${s.name} ${s.up && UP[s.up] ? `<em>Lv${UP[s.up] + 1}</em>` : ''}</b><small>${s.desc} · ⌛${CD[s.id]}วิ</small></div><i>${s.cost}</i><div class="cd"></div></div>`).join('');
+}
+renderBook();
+function markSpell(id) {
+  const el = document.querySelector(`.sp[data-id="${id}"]`); if (!el) return;
+  el.classList.add('active'); setTimeout(() => el.classList.remove('active'), 450);
+}
+const v3 = new THREE.Vector3();
+function floatText(p, text, gold) {
+  const now = performance.now();
+  if (!gold && now - lastFloat < 120) return;
+  lastFloat = now;
+  v3.set(p.x, p.y, p.z).project(camera);
+  const d = document.createElement('div');
+  d.className = 'ft' + (gold ? ' gold' : ''); d.textContent = text;
+  d.style.left = ((v3.x + 1) / 2 * innerWidth) + 'px'; d.style.top = ((1 - v3.y) / 2 * innerHeight) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+function onCounted(o) {
+  counted++;
+  if (state !== 'play') return;
+  const now = performance.now();
+  combo = now - lastHit < 1500 ? combo + 1 : 1; lastHit = now;
+  lv.maxCombo = Math.max(lv.maxCombo, combo);
+  const pts = 10 * o.value * Math.min(combo, 20);
+  score += pts;
+  floatText(o.mesh.position, `+${pts}`, o.value > 1);
+  addRage(pts / 40000);
+  const call = { 15: 'ถล่ม!', 40: 'พินาศ!', 80: 'วอดวาย!', 150: 'มหาวินาศสันตะโร!' }[combo];
+  if (call) { if (combo >= 40) say(pick(SAY_COMBO), 1800, false); announce(`${call} x${combo}`); sfx.tone(300 + combo * 3, 0.4, 0.25); }
+}
+
+/* ---------- เป้าหมายหลักของด่าน ---------- */
+function goalProgress() {
+  const g = L().goal;
+  if (g.type === 'destroy') return Math.min(1, counted / total / g.pct);
+  if (g.type === 'cannons') return cannons.length ? cannons.filter(c => !c.alive).length / cannons.length : 1;
+  if (g.type === 'boss') return boss.active ? 1 - Math.max(0, boss.hp) / boss.maxHp : 1;
+  if (g.type === 'target') return targets.filter(t => t.counted).length / targets.length;
+  return 0;
+}
+function goalText() {
+  const g = L().goal;
+  if (g.type === 'destroy') return `ทำลาย ${Math.floor(counted / total * 100)}% (เป้า ${g.pct * 100}%)`;
+  if (g.type === 'cannons') return `ทำลายปืนใหญ่ ${cannons.filter(c => !c.alive).length}/${cannons.length} กระบอก`;
+  if (g.type === 'boss') return `โค่น${boss.name || 'บอส'}`;
+  if (g.type === 'target') return `โค่นธงชัย ${targets.filter(t => t.counted).length}/${targets.length} ผืน`;
+}
+
+/* ---------- ภารกิจพิเศษ ---------- */
+const reward = () => 80 + 10 * levelIdx;
+function missionText(m) {
+  return { cannons: 'ทำลายปืนใหญ่ทุกกระบอก', gold: 'ทำให้ยอดทองคำร่วงทั้งหมด', combo: `ทำคอมโบ x${m.n}`,
+    nohit: `โดนยิงไม่เกิน ${m.n} ครั้ง`, fast: `ผ่านด่านภายใน ${m.t} วินาที`, reflect: `ใช้โล่สะท้อนกระสุน ${m.n} ครั้ง`,
+    dodge: `หลบกระสุนได้ ${m.n} ครั้ง`, noshield: 'ห้ามใช้โล่ยันต์', nometeor: 'ห้ามใช้ดาวตก' }[m.type];
+}
+const elapsed = () => (performance.now() - lv.t0) / 1000;
+function evalMission(m, final) {
+  if (m.state === 'done' || m.state === 'fail') return m.state;
+  switch (m.type) {
+    case 'cannons': return cannons.every(c => !c.alive) ? 'done' : 'open';
+    case 'gold': { const g = objects.filter(o => o.value >= 5); return g.length && g.every(o => o.counted) ? 'done' : 'open'; }
+    case 'combo': return lv.maxCombo >= m.n ? 'done' : 'open';
+    case 'reflect': return lv.reflects >= m.n ? 'done' : 'open';
+    case 'dodge': return lv.dodges >= m.n ? 'done' : 'open';
+    case 'nohit': return lv.hits > m.n ? 'fail' : final ? 'done' : 'open';
+    case 'fast': return elapsed() > m.t ? 'fail' : final ? 'done' : 'open';
+    case 'noshield': return lv.usedShield ? 'fail' : final ? 'done' : 'open';
+    case 'nometeor': return lv.usedMeteor ? 'fail' : final ? 'done' : 'open';
+  }
+  return 'open';
+}
+function updateMissions(final = false) {
+  for (const m of lv.missions) {
+    const st = evalMission(m, final);
+    if (st !== m.state && st === 'done' && !final) { announce('ภารกิจสำเร็จ!'); sfx.chime(); }
+    m.state = st;
+  }
+  $('missions').innerHTML = `<div class="t">ภารกิจพิเศษ (+🪙${reward()} ต่อข้อ)</div>` + lv.missions.map(m =>
+    `<div class="${m.state}">${m.state === 'done' ? '✔' : m.state === 'fail' ? '✘' : '◻'} ${missionText(m)}</div>`).join('');
+}
+
+/* ---------- ด่าน ---------- */
+function clearLevel() {
+  for (const o of objects) { scene.remove(o.mesh); world.removeBody(o.body); }
+  objects = []; meshList.length = 0;
+  for (const h of Object.values(hands)) h.grab = null;
+  for (const p of projectiles) { scene.remove(p.mesh); world.removeBody(p.body); }
+  projectiles.length = 0;
+  for (const t of tornados) scene.remove(t.group);
+  tornados.length = 0;
+  for (const s of shots) scene.remove(s.mesh);
+  shots.length = 0; cannons.length = 0; targets.length = 0;
+  while (scorches.length) scene.remove(scorches.pop());
+  fires.length = 0;
+  glow.clear(); dust.clear(); smoke.clear(); rain.clear();
+  rage.v = 0; rage.on = false; document.body.classList.remove('rage');
+  for (const k in cdLeft) cdLeft[k] = 0;
+  if (beam.phase === 'firing') scene.remove(beam.group);
+  beam.phase = 'idle';
+  clearBoss();
+}
+function startLevel(i) {
+  clearLevel();
+  levelIdx = i;
+  const lvl = L();
+  applyScene(lvl.scene);
+  river.position.z = lvl.riverZ ?? -42;
+  lvl.build();
+  if (lvl.boss) spawnBoss(lvl.boss);
+  total = objects.length; counted = 0; combo = 0;
+  timeLeft = lvl.time;
+  applyStats(); mana = maxMana; hp = maxHp;
+  player.x = 0; player.dashT = 0; paused = false; noHandT = 0;
+  Object.assign(lv, { hits: 0, maxCombo: 0, reflects: 0, dodges: 0, usedShield: false, usedMeteor: false,
+    t0: performance.now(), missions: lvl.missions.map(m => ({ ...m, state: 'open' })) });
+  state = 'play';
+  $('lvName').textContent = `ด่าน ${i + 1}/10 · ${lvl.name}`;
+  $('progFill').parentElement.querySelector('.goal').style.left = '100%';
+  banner(lvl.name, `${lvl.form} · ${goalText()}`, 3200);
+  const O = OMEN[lvl.omen];
+  $('omen').textContent = `☸ ${lvl.form.split(' ')[0]} · ${O.name}: ${O.desc}`;
+  setTimeout(() => { if (state === 'play') say(lvl.say, 3600); }, 1200);
+  updateMissions();
+}
+function levelClear() {
+  state = 'clear';
+  updateMissions(true);
+  const base = 100 + 15 * levelIdx, tb = Math.floor(timeLeft / 10) * 5, bb = L().boss ? 250 : 0;
+  let gain = base + tb + bb;
+  const lines = [`ผ่านด่าน +🪙${base}`, `เวลาเหลือ +🪙${tb}`];
+  if (bb) lines.push(`โค่นบอส +🪙${bb}`);
+  for (const m of lv.missions) {
+    if (m.state === 'done') { gain += reward(); lines.push(`✔ ${missionText(m)} +🪙${reward()}`); }
+    else lines.push(`✘ ${missionText(m)}`);
+  }
+  if (omen() === 'coin') { const ob = Math.round(gain * 0.25); gain += ob; lines.push(`${OMEN.coin.name} +🪙${ob}`); }
+  coins += gain;
+  sfx.chime();
+  if (levelIdx === LEVELS.length - 1) {
+    banner('ยึดกรุงศรีอยุธยาสำเร็จ!', '', 3500);
+    say('พี่บอกแล้ว... วันนี้พี่ตีเอากรุงศรีได้!', 3500);
+    setTimeout(() => showOver('กรุงศรีแตก!', `“วันนี้พี่ตีเอากรุงศรีได้แล้ว” · ผ่านครบ 10 ด่าน · คะแนนรวม ${score.toLocaleString()} · เหลือทัพ ${lives}`), 3500);
+    return;
+  }
+  banner('ทลายแนวป้องกันสำเร็จ! 🏆', `ได้ 🪙${gain}`, 3000);
+  say(pick(['ฤกษ์ดี! ทัพหน้าบุกต่อ', 'อีกด่านเดียว กรุงศรีก็ใกล้เข้ามา', 'ตีแตกแล้ว! ยกทัพต่อไป']), 2800);
+  setTimeout(() => openShop(lines), 3000);
+}
+function levelFail(title) {
+  state = 'fail';
+  lives--;
+  if (lives <= 0) {
+    banner(title, 'ทัพสุดท้ายแตกแล้ว', 3000);
+    say('ทัพแตกหมดแล้ว... แต่สักวันพี่จะกลับมาตีเอากรุงศรีให้ได้', 3000);
+    setTimeout(() => showOver('สิ้นทัพ', `ไปได้ถึงด่าน ${levelIdx + 1}/10 · คะแนน ${score.toLocaleString()}<br>ต้องเริ่มศึกใหม่ตั้งแต่ด่านแรก อัปเกรดทั้งหมดจะหายไป`), 3000);
+    return;
+  }
+  banner(title, `เหลือทัพสำรอง ${lives} · เริ่มด่านนี้ใหม่ใน 4 วินาที`, 3800);
+  say('ถอยไปตั้งหลักก่อน แล้วพี่จะตีใหม่!', 3000);
+  setTimeout(() => startLevel(levelIdx), 4200);
+}
+function showOver(title, txt) {
+  state = 'over';
+  $('overTitle').textContent = title; $('overTxt').innerHTML = txt;
+  $('over').style.display = 'flex';
+}
+function newRun() {
+  for (const k in UP) UP[k] = 0;
+  coins = 0; score = 0; lives = 3;
+  renderBook();
+  $('over').style.display = 'none';
+  startLevel(0);
+}
+$('btnRestart').onclick = newRun;
+function updateLevelState() {
+  if (state !== 'play') return;
+  if (goalProgress() >= 1) levelClear();
+  else if (hp <= 0) levelFail('ทัพแตก!');
+  else if (timeLeft <= 0) levelFail('หมดเวลา!');
+}
+
+/* ---------- ร้านอัปเกรด (ใช้มือเล็งค้าง หรือจีบนิ้วเพื่อกด) ---------- */
+function renderShop() {
+  $('shopScore').textContent = `🪙 เบี้ยที่มี: ${coins.toLocaleString()} · ⚔ ทัพสำรอง ${lives}`;
+  $('cards').innerHTML = SHOP.map((s, i) => {
+    const l = UP[s.id], max = l >= s.cost.length, c = max ? 0 : s.cost[l];
+    return `<button class="card dwell ${max ? 'max' : ''} ${!max && coins < c ? 'poor' : ''}" data-i="${i}">
+      <b>${i + 1}. ${s.name}</b><span class="cost">${max ? 'สูงสุด' : '🪙 ' + c.toLocaleString()}</span>
+      <p>${max ? 'อัปเกรดครบแล้ว' : s.desc[l]}</p><div class="pips">${'◆'.repeat(l)}${'◇'.repeat(s.cost.length - l)}</div></button>`;
+  }).join('');
+  document.querySelectorAll('.card').forEach(el => el.onclick = () => buy(+el.dataset.i));
+}
+function buy(i) {
+  const s = SHOP[i]; if (!s) return;
+  const l = UP[s.id];
+  if (l >= s.cost.length) return;
+  if (coins < s.cost[l]) { screenFlash(0.2, '#ff0000'); sfx.deny(); return; }
+  coins -= s.cost[l]; UP[s.id]++;
+  if (s.id === 'life') lives++;
+  applyStats(); sfx.buy(); renderShop(); renderBook();
+}
+function openShop(lines) {
+  state = 'shop';
+  $('shopSum').innerHTML = lines.join('<br>');
+  renderShop();
+  $('shop').style.display = 'flex';
+}
+$('btnNext').onclick = () => { $('shop').style.display = 'none'; startLevel(levelIdx + 1); };
+const dwell = { el: null, t: 0, cool: 0 };
+function updateDwell(dt) {
+  if (state !== 'shop' && state !== 'over') return;
+  dwell.cool -= dt;
+  let target = null, pinch = false;
+  for (const h of Object.values(hands)) {
+    if (!h.present) continue;
+    const el = document.elementFromPoint(h.aim.x, h.aim.y)?.closest('.dwell');
+    if (el) { target = el; pinch = h.pinchEdge; break; }
+  }
+  if (target !== dwell.el) { if (dwell.el) dwell.el.style.setProperty('--p', 0); dwell.el = target; dwell.t = 0; }
+  if (!target || dwell.cool > 0) return;
+  dwell.t += dt;
+  target.style.setProperty('--p', Math.min(1, dwell.t));
+  if (dwell.t >= 1 || pinch) { target.style.setProperty('--p', 0); dwell.t = 0; dwell.cool = 0.7; target.click(); }
+}
+
+/* ================= Aiming helpers ================= */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function rayFrom(aim) {
+  ndc.set(aim.x / innerWidth * 2 - 1, -(aim.y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  return raycaster.ray;
+}
+function aimPoint(aim) {
+  const ray = rayFrom(aim);
+  const hits = raycaster.intersectObjects(boss.active ? [...meshList, ...boss.meshes] : meshList, false);
+  if (hits.length && hits[0].distance < 150) return hits[0].point.clone();
+  const p = new THREE.Vector3();
+  if (ray.intersectPlane(groundPlane, p) && p.distanceTo(ray.origin) < 150) return p;
+  return ray.origin.clone().addScaledVector(ray.direction, 60).setY(0);
+}
+const handOrigin = () => camera.position.clone().add(new THREE.Vector3(0, -2, 0));
+
+/* ================= บอส: เดิน โยนหิน เกราะทอง รับดาเมจ ================= */
+function bossDist(p) {
+  const c = boss.g.position, y = clamp(p.y, 1 * boss.S, 13 * boss.S);
+  return Math.hypot(p.x - c.x, p.y - y, p.z - c.z);
+}
+function bossHit(amount, src = '') {
+  if (!boss.active || boss.dead || amount <= 0) return;
+  const d = amount * (boss.auraOn && src !== 'beam' ? 0.2 : 1) * (rage.on ? 1.3 : 1);
+  boss.hp -= d; boss.flash = 0.15;
+  if (d >= 4) floatText({ x: boss.g.position.x, y: 12 * boss.S, z: boss.g.position.z }, `-${Math.round(d)}`, d > 25);
+  if (boss.hp <= 0) killBoss();
+}
+function killBoss() {
+  boss.dead = true; boss.hp = 0;
+  const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
+  for (const m of boss.meshes) { // แตกร่างเป็นชิ้นฟิสิกส์
+    m.updateWorldMatrix(true, false); m.getWorldPosition(wp); m.getWorldQuaternion(wq);
+    m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.getSize(new THREE.Vector3());
+    m.getWorldScale(ws); bb.multiply(ws);
+    const mesh = new THREE.Mesh(boxGeo, m.material); mesh.scale.copy(bb);
+    const body = new CANNON.Body({ mass: bb.x * bb.y * bb.z * 0.4, shape: new CANNON.Box(new CANNON.Vec3(bb.x / 2, bb.y / 2, bb.z / 2)),
+      position: new CANNON.Vec3(wp.x, wp.y, wp.z) });
+    body.quaternion.set(wq.x, wq.y, wq.z, wq.w);
+    const o = register(mesh, body, 1); o.body.wakeUp();
+    o.body.velocity.set(rand(-8, 8), rand(4, 14), rand(-8, 4)); o.body.angularVelocity.set(rand(-5, 5), rand(-5, 5), rand(-5, 5));
+  }
+  const c = boss.g.position.clone().setY(7 * boss.S);
+  scene.remove(boss.g); boss.meshes = [];
+  explode(c, 9, 20, [6, 2.4, 0.5]);
+  slowmo(0.15, 0.7); addShake(2.5); screenFlash(0.7, '#ffe0a0');
+  announce(`โค่น${boss.name}ได้แล้ว!`);
+  say('ยักษ์ล้มแล้ว! ประตูกรุงศรีเปิดรอพี่อยู่', 3000);
+}
+function updateBoss(dt) {
+  if (!boss.active || boss.dead) return;
+  const b = boss; b.t += dt;
+  const enraged = b.gold && b.hp < b.maxHp * 0.5;
+  if (enraged && b.phase === 1) { b.phase = 2; say('มันคลั่งแล้ว! ระวังเกราะทอง ใช้ศรพรหมาสตร์!', 3000); announce('พญายักษ์คลั่ง!'); addShake(1.5); sfx.play(1.5, 90, 'lowpass', 0.9, 30); }
+  // เดินซ้าย-ขวาและค่อยๆ ประชิด
+  const speed = enraged ? 0.55 : 0.38;
+  b.g.position.x = Math.sin(b.t * speed) * 10;
+  b.g.position.z = -8 + Math.min(b.t * 0.06, 6);
+  const sw = Math.sin(b.t * speed * 6) * 0.35;
+  b.legL.rotation.x = sw; b.legR.rotation.x = -sw;
+  b.g.position.y = Math.abs(Math.sin(b.t * speed * 6)) * 0.25;
+  b.g.rotation.y = Math.atan2(player.x - b.g.position.x, player.z - b.g.position.z) * 0.5;
+  // เกราะทอง (เฉพาะพญายักษ์ เฟส 2): ดาเมจเหลือ 20% ยกเว้นศรพรหมาสตร์
+  if (b.gold && enraged) {
+    b.auraT -= dt;
+    if (b.auraT <= 0) { b.auraOn = !b.auraOn; b.auraT = b.auraOn ? 4 : 5; if (b.auraOn) banner('เกราะทอง!', 'ใช้ศรพรหมาสตร์ทะลวง หรือรอให้เกราะหาย', 1600); }
+  }
+  b.aura.material.opacity += ((b.auraOn ? 0.22 : 0) - b.aura.material.opacity) * Math.min(1, dt * 6);
+  $('bossBar').classList.toggle('aura', b.auraOn);
+  // กระพริบเมื่อโดน
+  b.flash = Math.max(0, b.flash - dt);
+  b.eyeMat.color.setRGB(b.flash > 0 ? 10 : 8, b.flash > 0 ? 8 : 0.6, 0.2);
+  // โยนหิน
+  if (state !== 'play') return;
+  b.cd -= dt;
+  b.armR.rotation.x = b.cd < 0.8 ? -2.4 * (1 - b.cd / 0.8) : b.armR.rotation.x * 0.9;
+  b.armL.rotation.x = Math.sin(b.t * 2) * 0.2;
+  if (b.cd <= 0) { // โยนหินเป็นชุด ทีละลูก เล็งตามตำแหน่งผู้เล่น → ต้องหลบเป็นจังหวะ
+    b.queue = b.gold ? (enraged ? 3 : 2) : (Math.random() < 0.4 ? 2 : 1); b.qT = 0;
+    b.cd = (b.gold ? (enraged ? 3.6 : 4.2) : 4.4) * rand(0.85, 1.15);
+  }
+  if (b.queue > 0) {
+    b.qT -= dt;
+    if (b.qT <= 0) {
+      const from = new THREE.Vector3(); b.armR.getWorldPosition(from); from.y += 2;
+      fireShot(from, player.x, { boss: true });
+      b.queue--; b.qT = enraged ? 0.9 : 1.1; b.armR.rotation.x = -2.4;
+    }
+  }
+  // ชิ้นส่วนที่ถูกขว้าง/ปลิวมาชนบอส
+  for (const o of objects) {
+    const v = o.body.velocity;
+    if (o.body.sleepState !== CANNON.Body.AWAKE || v.lengthSquared() < 150 || o.bossT > b.t) continue;
+    if (bossDist(o.body.position) < b.R + 0.8) { bossHit(Math.min(40, o.body.mass * 6)); o.bossT = b.t + 1; v.scale(-0.3, v); }
+  }
+  $('bossFill').style.width = Math.max(0, b.hp / b.maxHp) * 100 + '%';
+}
+
+/* ================= Spells ================= */
+const projectiles = [];
+const sphereGeo = new THREE.SphereGeometry(1, 24, 16);
+function spawnBall(kind, pos, vel, r, mass, color, life, floating) {
+  const mesh = new THREE.Mesh(kind === 'meteor' ? new THREE.IcosahedronGeometry(1, 1) : sphereGeo,
+    kind === 'meteor'
+      ? new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: 0xff4a10, emissiveIntensity: 3, flatShading: true })
+      : new THREE.MeshBasicMaterial({ color }));
+  mesh.scale.setScalar(r);
+  const halo = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(1.7); mesh.add(halo);
+  mesh.position.copy(pos); scene.add(mesh);
+  const body = new CANNON.Body({ mass, shape: new CANNON.Sphere(r), position: new CANNON.Vec3(pos.x, pos.y, pos.z) });
+  body.velocity.set(vel.x, vel.y, vel.z); body.allowSleep = false;
+  body.collisionFilterGroup = 2; body.collisionFilterMask = ~2; // ลูกไฟไม่ชนกันเอง
+  world.addBody(body);
+  const p = { kind, mesh, body, r, life, hit: false, floating, power: 0 };
+  body.addEventListener('collide', () => { p.hit = true; });
+  projectiles.push(p);
+  return p;
+}
+
+function explode(pos, radius, force, rgb = [3, 1.1, 0.25], quiet = false) {
+  if (rage.on) { radius *= 1.5; force *= 1.4; }
+  if (boss.active && !boss.dead) {
+    const d = bossDist(pos);
+    if (d < radius + boss.R) bossHit(force * radius * 0.12 * clamp(1.2 - d / (radius + boss.R)));
+  }
+  const P = new CANNON.Vec3(pos.x, pos.y, pos.z);
+  for (const o of objects) {
+    const d = o.body.position.vsub(P), dist = d.length();
+    if (dist >= radius) continue;
+    o.body.wakeUp();
+    if (dist > 0.001) d.scale(1 / dist, d); else d.set(0, 1, 0);
+    const k = force * (1 - dist / radius) * Math.sqrt(o.body.mass);
+    o.body.applyImpulse(new CANNON.Vec3(d.x * k, d.y * k + k * 0.4, d.z * k));
+    const sp = 8 * (1 - dist / radius);
+    o.body.angularVelocity.set(rand(-sp, sp), rand(-sp, sp), rand(-sp, sp));
+  }
+  const n = Math.min(400, Math.floor(radius * (quiet ? 12 : 30)));
+  burst(pos, n, radius * 2.6, rgb, 0.9, -1.5);
+  burst(pos, n * 0.5, radius * 1.4, [0.45, 0.3, 0.22], 2.6, 1.2, dust, 0.8);
+  if (quiet) return;
+  const fx = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(rgb[0], rgb[1], rgb[2]),
+    transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  fx.position.set(pos.x, pos.y, pos.z); scene.add(fx);
+  let t = 0;
+  effects.push(dt => {
+    t += dt * 3.5; fx.scale.setScalar(Math.max(0.01, t) * radius * 0.8); fx.material.opacity = Math.max(0, 0.9 - t);
+    if (t >= 1) { scene.remove(fx); fx.material.dispose(); return false; }
+    return true;
+  });
+  flash(pos, 0xffa050, radius * 120, 0.5);
+  punch(radius);
+  scorch(pos, radius * 0.55);
+  if (fires.length < 30) fires.push({ x: pos.x, y: Math.max(0.3, pos.y), z: pos.z, t: 2 + radius * 0.4, r: radius * 0.35 });
+  burst(pos, n * 0.3, radius * 1.2, [0.15, 0.12, 0.1], 3.5, -0.4, smoke, 0.6);
+  sfx.boom(radius / 5);
+}
+
+function castFireball(aim, power) {
+  if (!ready('fire')) return deny('fire');
+  if (!spend(Math.round(10 + power * 20))) return;
+  useCd('fire');
+  const target = aimPoint(aim), start = handOrigin();
+  const dir = target.clone().sub(start).normalize();
+  start.addScaledVector(dir, 2);
+  const n = 1 + 2 * UP.fire; // อัปเกรด: แตกเป็น 3 / 5 ลูก
+  for (let k = 0; k < n; k++) {
+    const d = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), (k - (n - 1) / 2) * 0.1);
+    const side = new THREE.Vector3(-d.z, 0, d.x).multiplyScalar((k - (n - 1) / 2) * 1.6);
+    const p = spawnBall('fire', start.clone().add(side), d.multiplyScalar(32 + power * 18),
+      0.45 + power * 0.8, 6 + power * 30, new THREE.Color(9, 3.2, 0.6), 5, true);
+    p.power = power;
+  }
+  sfx.whoosh(); markSpell('fire');
+}
+function castMeteor(aim) {
+  if (!ready('meteor')) { deny('meteor'); return false; }
+  if (!spend(60)) return false;
+  useCd('meteor'); lv.usedMeteor = true;
+  const base = aimPoint(aim);
+  for (let k = 0; k <= UP.meteor; k++) {
+    const target = base.clone().add(new THREE.Vector3(k ? rand(-8, 8) : 0, 0, k ? rand(-6, 4) : 0));
+    const start = target.clone().add(new THREE.Vector3(-18 + k * 6, 75 + k * 12, -25));
+    const dir = target.clone().sub(start).normalize();
+    spawnBall('meteor', start, dir.multiplyScalar(62), 2.6, 500, new THREE.Color(6, 1.8, 0.3), 7, false);
+  }
+  banner(UP.meteor ? 'ห่าฝนดาวตก!' : 'ดาวตกมหากาฬ!', '', 1500); markSpell('meteor'); sfx.whoosh();
+  return true;
+}
+function quake(center, radius) {
+  for (const o of objects) {
+    if (o.body.position.distanceTo(center) > radius) continue;
+    o.body.wakeUp();
+    const k = 3 * Math.sqrt(o.body.mass);
+    o.body.applyImpulse(new CANNON.Vec3(rand(-k, k), rand(0, k * 1.5), rand(-k, k)));
+  }
+}
+
+function boltAt(p, small) {
+  const top = new THREE.Vector3(p.x + rand(-8, 8), 60, p.z + rand(-8, 4));
+  const path = new THREE.CurvePath();
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const q = top.clone().lerp(p, i / 14);
+    if (i > 0 && i < 14) q.add(new THREE.Vector3(rand(-1.6, 1.6), rand(-0.8, 0.8), rand(-1.6, 1.6)));
+    pts.push(q);
+  }
+  for (let i = 0; i < pts.length - 1; i++) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 6, 14), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const bolt = new THREE.Mesh(new THREE.TubeGeometry(path, 90, small ? 0.09 : 0.14, 5, false), mat);
+  scene.add(bolt);
+  let t = 0;
+  effects.push(dt => {
+    t += dt; bolt.visible = Math.random() > 0.25; mat.opacity = 1 - t / 0.35;
+    if (t > 0.35) { scene.remove(bolt); bolt.geometry.dispose(); mat.dispose(); return false; }
+    return true;
+  });
+  explode(p, small ? 3 : 3.8, small ? 12 : 15, [1.6, 2.2, 5]);
+  flash(p, 0x9fc8ff, 900, 0.35);
+  sfx.zap();
+}
+function castLightning(aim) {
+  if (!ready('bolt')) return;
+  if (!spend(15)) return;
+  useCd('bolt');
+  const p = aimPoint(aim);
+  boltAt(p, false);
+  const chain = 2 * UP.bolt; // อัปเกรด: ฟ้าผ่าลูกโซ่
+  if (chain) {
+    const near = objects.filter(o => !o.counted && o.body.position.distanceTo(new CANNON.Vec3(p.x, p.y, p.z)) < 12)
+      .sort(() => Math.random() - 0.5).slice(0, chain);
+    near.forEach((o, i) => {
+      let t = 0; const q = new THREE.Vector3().copy(o.body.position);
+      effects.push(dt => { t += dt; if (t < 0.12 * (i + 1)) return true; boltAt(q, true); return false; });
+    });
+  }
+  markSpell('bolt');
+}
+
+function castSlash(aim, vx, vy) {
+  if (!ready('slash')) return;
+  if (!spend(12)) return;
+  useCd('slash');
+  const big = UP.slash >= 1, n = UP.slash >= 2 ? 2 : 1;
+  const start = handOrigin(), target = aimPoint(aim);
+  const dir = target.clone().sub(start).normalize();
+  start.addScaledVector(dir, 3);
+  for (let k = 0; k < n; k++) {
+    const helper = new THREE.Object3D();
+    helper.position.copy(start); helper.lookAt(start.clone().add(dir));
+    helper.rotateZ(Math.atan2(-vy, -vx) + k * Math.PI / 2); // ดาบไขว้ = หมุน 90°
+    const w = big ? 5 : 3.2, arc = Math.PI * 0.75;
+    const g = new THREE.Group();
+    const crescent = new THREE.Mesh(new THREE.TorusGeometry(w, big ? 0.22 : 0.14, 8, 40, arc),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 5, 7), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    crescent.rotation.z = Math.PI / 2 - arc / 2;
+    crescent.position.y = -w * 0.9;
+    g.add(crescent);
+    g.position.copy(helper.position); g.quaternion.copy(helper.quaternion); scene.add(g);
+    const body = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Box(new CANNON.Vec3(w, 0.25, 0.8)) });
+    body.position.set(start.x, start.y, start.z);
+    body.quaternion.set(helper.quaternion.x, helper.quaternion.y, helper.quaternion.z, helper.quaternion.w);
+    body.velocity.set(dir.x * 45, dir.y * 45, dir.z * 45);
+    body.allowSleep = false;
+    world.addBody(body);
+    const life = big ? 1.9 : 1.3;
+    projectiles.push({ kind: 'blade', mesh: g, body, life, maxLife: life, hit: false, floating: false, mat: crescent.material, pulse: big ? 0 : -1, w });
+  }
+  sfx.whoosh(); markSpell('slash');
+}
+
+const tornados = [];
+function castTornado(h) {
+  if (!ready('tornado')) return deny('tornado');
+  if (!spend(35)) return;
+  useCd('tornado');
+  const p = aimPoint(h.aim).setY(0);
+  const group = new THREE.Group();
+  const sc = 1 + 0.3 * Math.max(0, UP.tornado - 1);
+  const mk = (rt, rb, op) => new THREE.Mesh(new THREE.CylinderGeometry(rt * sc, rb, 15 * sc, 28, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xe8d2b0, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false }));
+  const outer = mk(4.5, 0.7, 0.16), inner = mk(2.6, 0.35, 0.22);
+  outer.position.y = inner.position.y = 7.5 * sc;
+  group.add(outer, inner); group.position.copy(p); scene.add(group);
+  const dur = UP.tornado >= 2 ? 9 : 6;
+  tornados.push({ pos: p, group, outer, inner, t: dur, max: dur, R: 6 * sc, lift: UP.tornado ? 16 : 10, follow: UP.tornado ? h : null });
+  sfx.play(2.5, 400, 'bandpass', 0.25, 250);
+  markSpell('tornado');
+}
+function applyTornado(t) {
+  const R = t.R;
+  for (const o of objects) {
+    const b = o.body, dx = b.position.x - t.pos.x, dz = b.position.z - t.pos.z, r = Math.hypot(dx, dz);
+    if (r > R) continue;
+    if (b.sleepState === CANNON.Body.SLEEPING) b.wakeUp();
+    const m = b.mass, fall = 1 - r / R, hy = clamp(1 - b.position.y / 16);
+    const nx = dx / (r || 1), nz = dz / (r || 1);
+    b.applyForce(new CANNON.Vec3((-nz * 26 - nx * 12) * m * fall, (9.82 + t.lift * hy) * m * Math.sqrt(fall), (nx * 26 - nz * 12) * m * fall));
+  }
+}
+
+const beam = { phase: 'idle', t0: 0, t: 0, group: null, origin: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, -1), len: 80 };
+{
+  const geo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true);
+  geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.5);
+  const mk = (r, c, op) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op,
+    blending: THREE.AdditiveBlending, depthWrite: false })); m.scale.set(r, r, 1); return m; };
+  beam.group = new THREE.Group();
+  beam.group.add(mk(0.7, new THREE.Color(3, 1.8, 0.5), 0.35), mk(0.22, new THREE.Color(5, 4.2, 3), 0.9));
+}
+function fireBeam() {
+  if (!ready('beam')) { deny('beam'); beam.phase = 'idle'; return; }
+  if (!spend(30)) { beam.phase = 'idle'; return; }
+  useCd('beam');
+  beam.phase = 'firing'; beam.t = 2.6;
+  scene.add(beam.group);
+  banner('ศรพรหมาสตร์!', '', 1400); markSpell('beam');
+  sfx.play(2.6, 300, 'lowpass', 0.5, 900);
+}
+function beamAim() {
+  const A = hands.Left, B = hands.Right;
+  if (A.present && B.present) return { x: (A.aim.x + B.aim.x) / 2, y: (A.aim.y + B.aim.y) / 2 };
+  return A.present ? A.aim : B.aim;
+}
+function updateBeam(dt) {
+  if (beam.phase !== 'firing') return;
+  beam.t -= dt;
+  const target = aimPoint(beamAim());
+  beam.origin.copy(handOrigin());
+  beam.dir.copy(target).sub(beam.origin).normalize();
+  beam.origin.addScaledVector(beam.dir, 5);
+  beam.len = Math.min(140, beam.origin.distanceTo(target) + 4);
+  beam.group.position.copy(beam.origin);
+  beam.group.lookAt(beam.origin.clone().add(beam.dir));
+  const s = 1 + Math.sin(performance.now() * 0.03) * 0.15;
+  beam.group.scale.set(s, s, beam.len);
+  burst(target, 10, 9, [4, 2.6, 0.7], 0.6, -2);
+  if (Math.random() < 0.4) burst(target, 4, 5, [0.45, 0.32, 0.25], 2, 1, dust, 0.7);
+  flash(target, 0xffc060, 500, 0.12);
+  if (boss.active && !boss.dead && bossDist(target) < boss.R + 1.5) bossHit(60 * dt, 'beam');
+  addShake(dt * 0.6);
+  if (beam.t <= 0) { beam.phase = 'idle'; scene.remove(beam.group); }
+}
+function applyBeam() {
+  const o0 = beam.origin, d = beam.dir;
+  for (const o of objects) {
+    const b = o.body, vx = b.position.x - o0.x, vy = b.position.y - o0.y, vz = b.position.z - o0.z;
+    const t = vx * d.x + vy * d.y + vz * d.z;
+    if (t < 0 || t > beam.len + 3) continue;
+    if (Math.hypot(vx - d.x * t, vy - d.y * t, vz - d.z * t) > 2.4) continue;
+    if (b.sleepState === CANNON.Body.SLEEPING) b.wakeUp();
+    const m = b.mass;
+    b.applyForce(new CANNON.Vec3(d.x * m * 140, d.y * m * 140 + m * 12, d.z * m * 140));
+  }
+}
+
+// หัตถ์เทวา (จับ-ขว้าง)
+function startGrab(h) {
+  if (h.grab || !ready('grab') || !spend(4)) return;
+  rayFrom(h.aim);
+  const hit = raycaster.intersectObjects(meshList, false)[0];
+  if (!hit || !hit.object.userData.obj) return;
+  useCd('grab');
+  const o = hit.object.userData.obj;
+  o.body.wakeUp();
+  const m = o.baseMat.clone(); m.emissive = new THREE.Color(0xffb030); m.emissiveIntensity = 1.6;
+  o.mesh.material = m;
+  h.grab = { o, dist: hit.distance };
+  sfx.whoosh(); markSpell('grab');
+}
+function endGrab(h) {
+  if (!h.grab) return;
+  const o = h.grab.o;
+  o.body.velocity.scale(1.4, o.body.velocity);
+  if (o.mesh.material !== o.baseMat) { o.mesh.material.dispose(); o.mesh.material = o.baseMat; }
+  h.grab = null;
+}
+function updateGrabs(dt) {
+  for (const h of Object.values(hands)) {
+    if (!h.grab) continue;
+    if (!spend(8 * dt)) { endGrab(h); continue; }
+    const ray = rayFrom(h.aim);
+    const target = ray.origin.clone().addScaledVector(ray.direction, h.grab.dist);
+    const b = h.grab.o.body;
+    const v = new THREE.Vector3(target.x - b.position.x, target.y - b.position.y, target.z - b.position.z).multiplyScalar(10);
+    if (v.length() > 40) v.setLength(40);
+    b.wakeUp(); b.velocity.set(v.x, v.y, v.z); b.angularVelocity.scale(0.95, b.angularVelocity);
+    if (Math.random() < 0.6) glow.emit(b.position.x + rand(-0.6, 0.6), b.position.y + rand(-0.6, 0.6), b.position.z + rand(-0.6, 0.6),
+      0, 1, 0, 3, 2.2, 0.6, 1, 0.6, 0);
+  }
+}
+
+world.addEventListener('preStep', () => {
+  for (const p of projectiles) if (p.floating) p.body.force.y += p.body.mass * 9.82;
+  for (const t of tornados) applyTornado(t);
+  if (beam.phase === 'firing') applyBeam();
+});
+
+/* ================= ปืนใหญ่/บอสยิงสวน + โล่ + การหลบ ================= */
+const shots = [];
+const shotGeo = new THREE.SphereGeometry(0.38, 16, 12);
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x6e665c, map: stoneTex, roughness: 0.95 });
+const diff = () => levelIdx / (LEVELS.length - 1); // 0 → 1 ตามลำดับด่าน
+function fireShot(p0, tx, opt = {}) {
+  const big = !!opt.boss;
+  // ด่านหลังๆ ปืนจะเล็งดักทางที่ผู้เล่นกำลังเลื่อนไป
+  const speed = (big ? 20 : 22) + diff() * 10;
+  const dist0 = p0.distanceTo(new THREE.Vector3(tx, player.h, player.z));
+  const lead = player.dashT > 0 ? 0 : player.vx * (dist0 / speed) * Math.min(0.8, diff() * 1.2);
+  const p1 = new THREE.Vector3(clamp(tx + lead + rand(-0.5, 0.5), -15, 15), player.h - 1.3, player.z);
+  const dist = p0.distanceTo(p1);
+  const mesh = new THREE.Mesh(big ? new THREE.DodecahedronGeometry(1.1, 0) : shotGeo,
+    big ? rockMat : new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.7, roughness: 0.4 }));
+  const halo = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.4, 0.2), transparent: true, opacity: 0.45,
+    blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(big ? 1.6 : 0.9); mesh.add(halo);
+  mesh.position.copy(p0); scene.add(mesh);
+  shots.push({ p0: p0.clone(), p1, T: dist / speed, t: 0, arc: dist * (big ? 0.2 : 0.1), mesh, reflected: false, src: opt.src, boss: big,
+    hitR: big ? 2.0 : 1.7, dmg: big ? (boss.gold ? 26 : 20) : Math.round(12 + diff() * 14) });
+  if (!big) {
+    burst(p0, 40, 7, [4, 2, 0.6], 0.4, -1);
+    burst(p0, 25, 3, [0.5, 0.48, 0.45], 2.5, -0.5, smoke, 0.7);
+    flash(p0, 0xffb060, 250, 0.2);
+    sfx.cannon();
+  } else sfx.whoosh();
+}
+function fireCannon(c) {
+  const p0 = new THREE.Vector3().copy(c.barrel.body.position); p0.z += 0.9;
+  fireShot(p0, player.x, { src: c });
+}
+const shield = { on: false, mesh: null, a: 0, held: 0 };
+{
+  const tex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.translate(128, 128);
+    for (const [r, w] of [[120, 6], [100, 2], [70, 3], [40, 2]]) { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+    g.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(40, 0); g.lineTo(120, 0); g.stroke(); }
+    g.lineWidth = 3; // ยันต์สามเหลี่ยมซ้อน
+    for (const rot of [0, Math.PI]) { g.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * 2 * Math.PI / 3 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * 62, Math.sin(a) * 62); } g.closePath(); g.stroke(); }
+    return new THREE.CanvasTexture(c);
+  })();
+  shield.mesh = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(2.4, 1.7, 0.6),
+    transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  shield.mesh.position.set(0, -0.7, -3.2); camera.add(shield.mesh);
+}
+function updateShield(dt) {
+  let want = false;
+  const A = hands.Left, B = hands.Right;
+  const twoOpenClose = A.present && B.present && A.g === 'open' && B.g === 'open' && Math.hypot(A.palm.x - B.palm.x, A.palm.y - B.palm.y) < 0.32;
+  if (state === 'play' && beam.phase === 'idle' && !twoOpenClose)
+    for (const h of Object.values(hands)) if (h.present && h.stillT > 0.3 && !h.charging) want = true;
+  if (keys.Space && state === 'play') want = true;
+  want = want && ready('shield') && mana > 1;
+  if (want) {
+    shield.held += dt;
+    if (shield.held > 2.5) { want = false; shield.held = 0; useCd('shield'); banner('โล่แตก!', `รอ ${CD.shield} วินาที`, 900); }
+  } else if (shield.on) { shield.held = 0; useCd('shield'); }
+  shield.on = want;
+  if (shield.on) { lv.usedShield = true; if (!rage.on) mana = Math.max(0, mana - 12 / (1 + 0.5 * UP.armor) * dt); }
+  shield.a += ((shield.on ? 0.38 : 0) - shield.a) * Math.min(1, dt * 12);
+  shield.mesh.material.opacity = shield.a;
+  shield.mesh.rotation.z += dt * 1.5;
+}
+function hitPlayer(dmg) {
+  hp = Math.max(0, hp - dmg); lv.hits++;
+  screenFlash(0.55, '#ff1a00'); addShake(1.6); fovKick += 6; sfx.hurt();
+  banner('โดนโจมตี!', `ขวัญทัพ -${dmg}`, 900);
+  say(pick(SAY_HURT), 1800, false);
+  updateMissions();
+}
+function updateShots(dt) {
+  let warnL = 0, warnR = 0;
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i];
+    s.t += dt;
+    const u = s.t / s.T;
+    const pos = s.p0.clone().lerp(s.p1, u); pos.y += s.arc * 4 * u * (1 - u);
+    s.mesh.position.copy(pos);
+    if (s.boss) { s.mesh.rotation.x += dt * 4; s.mesh.rotation.z += dt * 3; }
+    if (Math.random() < 0.7) smoke.emit(pos.x, pos.y, pos.z, 0, 0.5, 0, 0.3, 0.28, 0.26, 0.5, 1.2, -0.2);
+    let done = false;
+    if (!s.reflected) {
+      const dx = s.p1.x - player.x;
+      if (u > 0.45 && Math.abs(dx) < s.hitR + 0.8) { if (dx < 0) warnL = 1; else warnR = 1; if (Math.abs(dx) < 0.8) warnL = warnR = 1; }
+      if (shield.on && u > 0.8 && Math.abs(pos.x - player.x) < 3.2) { // โล่สะท้อนกลับไปหาผู้ยิง
+        s.reflected = true; s.p0 = pos.clone();
+        s.p1 = s.boss && boss.active && !boss.dead ? boss.g.position.clone().setY(8 * boss.S) : new THREE.Vector3().copy(s.src.barrel.body.position);
+        s.t = 0; s.T = s.p0.distanceTo(s.p1) / 45; s.arc = 1.5; lv.reflects++;
+        announce('สะท้อน!'); sfx.zap(); screenFlash(0.3, '#ffd36a'); mana = Math.max(0, mana - 8); updateMissions();
+      } else if (u >= 1) {
+        if (Math.abs(player.x - s.p1.x) < s.hitR) hitPlayer(s.dmg);
+        else { sfx.whoosh(); floatText(pos, 'หลบได้!', true); lv.dodges++; updateMissions(); }
+        done = true;
+      }
+    } else if (u >= 1) {
+      if (s.boss) bossHit(70); else explode(pos, 4.5, 20);
+      if (s.boss) explode(pos, 3, 10, [3, 1.1, 0.25], true);
+      done = true;
+    }
+    if (done) { scene.remove(s.mesh); shots.splice(i, 1); }
+  }
+  $('warnL').style.opacity = warnL; $('warnR').style.opacity = warnR;
+}
+function updateCannons(dt) {
+  const now = performance.now();
+  for (const c of cannons) {
+    if (!c.alive) continue;
+    if (c.barrel.counted || c.carriage.counted) {
+      c.alive = false; c.mat.emissive.setRGB(0, 0, 0);
+      if (state === 'play') { coins += 20; score += 800; hp = Math.min(maxHp, hp + 6); floatText(c.barrel.mesh.position, 'ทำลายปืนใหญ่! 🪙+20', true); updateMissions(); }
+      continue;
+    }
+    if (state !== 'play') continue;
+    c.cd -= dt;
+    const warn = c.cd < 0.9;
+    c.mat.emissive.setRGB(warn ? 1.2 + Math.sin(now * 0.04) : 0, warn ? 0.15 : 0, 0);
+    if (c.cd <= 0) { fireCannon(c); c.cd = Math.max(1.8, 6.5 - levelIdx * 0.45) * rand(0.75, 1.25); }
+  }
+}
+function dash(dir) {
+  if (!ready('dodge') || state !== 'play') return;
+  useCd('dodge');
+  player.dashT = 0.24; player.dashDir = dir;
+  fovKick += 3; sfx.whoosh(); markSpell('dodge');
+}
+function updateMove(dt) {
+  let s = 0;
+  if (keys.KeyA || keys.ArrowLeft) s -= 1;
+  if (keys.KeyD || keys.ArrowRight) s += 1;
+  const x0 = player.x;
+  if (player.dashT > 0) {
+    player.dashT -= dt; player.x += player.dashDir * 30 * dt;
+    for (let k = 0; k < 3; k++) dust.emit(player.x + rand(-1, 1), player.h - 3, player.z - 4, -player.dashDir * 6, 0, 0, 0.8, 0.7, 0.5, 0.4, 0.4, 0);
+  }
+  player.x = clamp(player.x + s * 12 * dt, -15, 15);
+  if (dt > 0) player.vx = player.vx * 0.8 + ((player.x - x0) / dt) * 0.2;
+}
+
+/* ================= Hand tracking (มุมข้อนิ้ว 3D + กรอง One-Euro) ================= */
+class OneEuro {
+  constructor(minCut = 1.2, beta = 3, dCut = 1) { Object.assign(this, { minCut, beta, dCut }); this.reset(); }
+  reset() { this.x = null; this.dx = 0; }
+  a(cut, dt) { const tau = 1 / (2 * Math.PI * cut); return 1 / (1 + tau / dt); }
+  filter(x, dt) {
+    if (this.x === null) { this.x = x; return x; }
+    const dx = (x - this.x) / dt;
+    this.dx += this.a(this.dCut, dt) * (dx - this.dx);
+    const cut = this.minCut + this.beta * Math.abs(this.dx);
+    this.x += this.a(cut, dt) * (x - this.x);
+    return this.x;
+  }
+}
+const video = $('cam'), overlay = $('overlay'), octx = overlay.getContext('2d');
+let landmarker = null, lastVT = -1, lastDetectT = 0;
+const GEST_ICON = { fist: '✊', open: '🖐', point: '☝️', v: '✌️', pinch: '🤏', thumbL: '👈', thumbR: '👉', other: '', none: '' };
+function newHand(key) {
+  return { key, present: false, cand: 'none', candT: 0, g: 'none', aim: { x: innerWidth / 2, y: innerHeight / 2 },
+    palm: { x: 0.5, y: 0.5 }, vel: { x: 0, y: 0 }, speed: 0, charging: false, chargeStart: 0, cd: 0, stillT: 0,
+    lastTornado: 0, grab: null, pinchEdge: false, fx: new OneEuro(), fy: new OneEuro(), el: $('cur' + key) };
+}
+const hands = { Left: newHand('Left'), Right: newHand('Right') };
+
+function angleAt(w, a, b, c) {
+  const v1x = w[b].x - w[a].x, v1y = w[b].y - w[a].y, v1z = w[b].z - w[a].z;
+  const v2x = w[c].x - w[b].x, v2y = w[c].y - w[b].y, v2z = w[c].z - w[b].z;
+  const d = (v1x * v2x + v1y * v2y + v1z * v2z) / (Math.hypot(v1x, v1y, v1z) * Math.hypot(v2x, v2y, v2z) || 1);
+  return Math.acos(clamp(d, -1, 1)) * 180 / Math.PI;
+}
+/* ตารางท่า (ไม่มีท่าไหนใช้นิ้วชุดเดียวกัน):
+   ✊ fist   : 4 นิ้วงอ, โป้งพับ           ☝️ point : ชี้เหยียด, อีก 3 นิ้วงอ
+   ✌️ v      : ชี้+กลางเหยียด, นาง+ก้อยงอ   🖐 open  : 4 นิ้วเหยียด
+   🤏 pinch  : ปลายโป้งแตะปลายชี้ (นิ้วอื่นอิสระ)
+   👈👉 thumb : 4 นิ้วงอ + โป้งกางออกแนวนอน (แยกจาก fist ด้วยโป้ง) */
+function classify(lm, w) {
+  const bend = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]]
+    .map(([m, p, d, t]) => angleAt(w, m, p, d) + angleAt(w, p, d, t));
+  const ext = bend.map(b => b < 65), curl = bend.map(b => b > 85);
+  const D3 = (a, b) => Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y, w[a].z - w[b].z);
+  const palm = D3(0, 9) || 0.08;
+  const nExt = ext.filter(Boolean).length, nCurl = curl.filter(Boolean).length;
+  if (D3(4, 8) < palm * 0.4 && !curl[0] && !ext[2]) return 'pinch';
+  if (nCurl >= 3 && !ext[0] && !ext[1]) {
+    const thumbOut = D3(4, 5) > palm * 0.75 && D3(4, 9) > palm * 0.8 && angleAt(w, 2, 3, 4) < 45;
+    if (thumbOut) {
+      const dx = lm[2].x - lm[4].x, dy = lm[4].y - lm[2].y; // dx เป็นพิกัดจอแบบกระจก
+      if (Math.abs(dx) > Math.abs(dy) * 1.1) return dx < 0 ? 'thumbL' : 'thumbR';
+    }
+    return 'fist';
+  }
+  if (ext[0] && !ext[1] && curl[2] && curl[3]) return 'point';
+  if (ext[0] && ext[1] && !ext[2] && !ext[3]) return 'v';
+  if (nExt >= 4) return 'open';
+  return 'other';
+}
+const otherHand = h => (h.key === 'Left' ? hands.Right : hands.Left);
+const chargePower = (h, now) => Math.min((now - h.chargeStart) / 1500, 1);
+
+function handGesture(h, prev, now) {
+  const g = h.g;
+  h.pinchEdge = g === 'pinch' && prev !== 'pinch';
+  if (state !== 'play' || paused) { h.charging = false; endGrab(h); return; }
+  if ((g === 'thumbL' || g === 'thumbR') && prev !== g) dash(g === 'thumbL' ? -1 : 1);
+  if (g === 'fist' && !h.charging) { h.charging = true; h.chargeStart = now; }
+  if (h.charging) {
+    if (g === 'open') {
+      const power = chargePower(h, now), o = otherHand(h);
+      let meteor = false;
+      if (o.present && o.charging && now - o.chargeStart > 1000 && power > 0.6) {
+        meteor = castMeteor({ x: (h.aim.x + o.aim.x) / 2, y: (h.aim.y + o.aim.y) / 2 });
+        if (meteor) { o.charging = false; o.cd = now + 500; }
+      }
+      if (!meteor) castFireball(h.aim, power);
+      h.charging = false; h.cd = now + 400; h.stillT = -0.4;
+    } else if (g === 'point' || g === 'pinch' || g === 'v') h.charging = false;
+  }
+  if (g === 'point') castLightning(h.aim); // คูลดาวน์ 0.8 วิ จัดการใน castLightning
+  if (g === 'v' && prev !== 'v' && now - h.lastTornado > 600) { h.lastTornado = now; castTornado(h); }
+  if (g === 'pinch' && prev !== 'pinch') startGrab(h);
+  if (g !== 'pinch' && h.grab) endGrab(h);
+  if (g === 'open' && h.speed > 2.6 && now > h.cd && beam.phase === 'idle') {
+    h.cd = now + 450; h.stillT = 0;
+    castSlash(h.aim, h.vel.x, h.vel.y);
+  }
+}
+function updateHand(h, lm, w, now, vdt) {
+  const px = 1 - lm[9].x, py = lm[9].y;
+  if (!h.present) { h.palm.x = px; h.palm.y = py; h.vel.x = h.vel.y = 0; h.fx.reset(); h.fy.reset(); }
+  h.present = true;
+  const g = classify(lm, w);
+  if (g !== h.cand) { h.cand = g; h.candT = now; }
+  const prev = h.g;
+  const need = g === 'thumbL' || g === 'thumbR' ? 100 : 80; // ต้องค้างท่ากี่ ms ถึงนับ (ท่าหลบค้างนานกว่ากันพลาด)
+  if (now - h.candT >= need) h.g = g;
+  h.vel.x = h.vel.x * 0.5 + ((px - h.palm.x) / vdt) * 0.5;
+  h.vel.y = h.vel.y * 0.5 + ((py - h.palm.y) / vdt) * 0.5;
+  h.speed = Math.hypot(h.vel.x, h.vel.y);
+  h.palm.x = px; h.palm.y = py;
+  h.stillT = h.g === 'open' && h.speed < 0.5 ? h.stillT + vdt : Math.min(h.stillT, 0) + (h.stillT < 0 ? vdt : 0);
+  const ap = h.g === 'point' ? lm[8] : h.g === 'pinch' ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : lm[9];
+  const tx = clamp(((1 - ap.x) - 0.5) * 1.7 + 0.5), ty = clamp((ap.y - 0.5) * 1.7 + 0.5);
+  h.aim.x = h.fx.filter(tx, vdt) * innerWidth;
+  h.aim.y = h.fy.filter(ty, vdt) * innerHeight;
+  handGesture(h, prev, now);
+}
+function loseHand(h) {
+  h.present = false; h.g = h.cand = 'none'; h.charging = false; h.stillT = 0; h.pinchEdge = false;
+  endGrab(h);
+}
+function drawOverlay(res) {
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  res.landmarks.forEach((lm, i) => {
+    octx.strokeStyle = i ? '#f4c35a' : '#7fe3ff'; octx.lineWidth = 3;
+    for (const c of HandLandmarker.HAND_CONNECTIONS) {
+      const a = lm[c.start], b = lm[c.end];
+      octx.beginPath(); octx.moveTo(a.x * overlay.width, a.y * overlay.height); octx.lineTo(b.x * overlay.width, b.y * overlay.height); octx.stroke();
+    }
+  });
+}
+function detectHands(now) {
+  if (!landmarker || video.readyState < 2 || video.currentTime === lastVT) return;
+  const vdt = clamp((now - lastDetectT) / 1000, 0.01, 0.1);
+  lastDetectT = now; lastVT = video.currentTime;
+  const res = landmarker.detectForVideo(video, now);
+  drawOverlay(res);
+  const hd = res.handedness || res.handednesses || [];
+  const seen = new Set();
+  res.landmarks.forEach((lm, i) => {
+    let key = hd[i]?.[0]?.categoryName || (i ? 'Right' : 'Left');
+    if (seen.has(key)) key = key === 'Left' ? 'Right' : 'Left';
+    seen.add(key);
+    updateHand(hands[key], lm, res.worldLandmarks?.[i] || lm, now, vdt);
+  });
+  for (const k in hands) if (!seen.has(k) && hands[k].present) loseHand(hands[k]);
+}
+function updateTwoHand(now) {
+  if (state !== 'play' || paused) { if (beam.phase === 'charging') beam.phase = 'idle'; return; }
+  const A = hands.Left, B = hands.Right;
+  const both = A.present && B.present && A.g === 'open' && B.g === 'open';
+  const d = both ? Math.hypot(A.palm.x - B.palm.x, A.palm.y - B.palm.y) : 9;
+  if (beam.phase === 'idle' && both && d < 0.2) { beam.phase = 'charging'; beam.t0 = now; }
+  else if (beam.phase === 'charging') {
+    if (!both) beam.phase = 'idle';
+    else if (d > 0.42 && now - beam.t0 > 500) { A.cd = B.cd = now + 800; fireBeam(); }
+  }
+}
+// เอามือออกจากกล้อง = หยุดเกมชั่วคราว (พักแขนได้ ไม่โดนยิงฟรี)
+function updatePause(rdt) {
+  if (!landmarker || state !== 'play') { paused = false; $('paused').style.display = 'none'; return; }
+  const any = hands.Left.present || hands.Right.present;
+  noHandT = any ? 0 : noHandT + rdt;
+  paused = noHandT > 1.5;
+  $('paused').style.display = paused ? 'block' : 'none';
+}
+
+/* ================= Input: start / keys ================= */
+function applyQuality(q) {
+  quality = q;
+  renderer.shadowMap.enabled = q === 'high';
+  renderer.setPixelRatio(q === 'high' ? Math.min(devicePixelRatio, 1.5) : 1);
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+}
+$('btnCam').onclick = async e => {
+  sfx.init(); applyQuality($('quality').value);
+  e.target.textContent = 'กำลังโหลดโมเดลมือ...';
+  try {
+    const vision = await FilesetResolver.forVisionTasks(WASM);
+    landmarker = await HandLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2,
+      minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+    });
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+    await video.play();
+    overlay.width = video.videoWidth; overlay.height = video.videoHeight;
+    $('start').remove();
+    banner('พยุหจักรี', 'พ.ศ. ๒๓๑๐ · ยกทัพบุกกรุงศรีอยุธยา', 3200);
+    say('วันนี้พี่จะตีเอากรุงศรี!', 3200);
+    setTimeout(() => startLevel(0), 3300);
+  } catch (err) {
+    e.target.textContent = 'เปิดกล้องไม่ได้: ' + err.message;
+  }
+};
+const keys = {};
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (state === 'shop' || state === 'over') {
+    const n = parseInt(e.key);
+    if (state === 'shop' && n >= 1 && n <= SHOP.length) buy(n - 1);
+    if (e.key === 'Enter') (state === 'shop' ? $('btnNext') : $('btnRestart')).click();
+    return;
+  }
+  if (e.code === 'KeyQ') dash(-1);
+  if (e.code === 'KeyE') dash(1);
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= Main loop ================= */
+const clock = new THREE.Clock();
+function updateProjectiles(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.mesh.position.copy(p.body.position);
+    p.life -= dt;
+    let done = false;
+    const c = p.body.position;
+    const hitBoss = boss.active && !boss.dead && bossDist(c) < boss.R + (p.r || 0);
+    if (p.kind === 'fire') {
+      for (let k = 0; k < 4; k++) glow.emit(c.x + rand(-0.3, 0.3) * p.r, c.y + rand(-0.3, 0.3) * p.r, c.z, rand(-1, 1), rand(0, 2), rand(-1, 1),
+        4, 1.4, 0.3, 1, 0.5, -1);
+      if (p.hit || p.life <= 0 || hitBoss) { explode(c, 3 + p.power * 5, 12 + p.power * 22); done = true; }
+    } else if (p.kind === 'meteor') {
+      p.mesh.rotation.x += dt * 3; p.mesh.rotation.y += dt * 2;
+      for (let k = 0; k < 14; k++) glow.emit(c.x + rand(-2, 2), c.y + rand(-2, 2), c.z + rand(-2, 2), rand(-2, 2), rand(0, 4), rand(-2, 2),
+        5, 1.5, 0.3, 1, 0.9, -1);
+      for (let k = 0; k < 3; k++) dust.emit(c.x, c.y, c.z, rand(-1, 1), rand(0, 1), rand(-1, 1), 0.2, 0.15, 0.12, 0.7, 2.5, 0);
+      if (p.hit || p.life <= 0 || hitBoss) {
+        explode(c, 15, 34, [5, 1.5, 0.3]);
+        quake(new CANNON.Vec3(c.x, c.y, c.z), 40);
+        addShake(2); done = true;
+      }
+    } else if (p.kind === 'blade') {
+      p.mesh.quaternion.copy(p.body.quaternion);
+      p.mat.opacity = clamp(p.life / p.maxLife);
+      for (let k = 0; k < 6; k++) glow.emit(c.x + rand(-p.w * 0.8, p.w * 0.8), c.y + rand(-0.5, 0.5), c.z, 0, 0, 0, 1.5, 2.5, 3.5, 0.8, 0.35, 0);
+      if (boss.active && !boss.dead && !p.bossHit && bossDist(c) < boss.R + p.w * 0.6) { p.bossHit = true; bossHit(UP.slash ? 35 : 22); }
+      if (p.pulse >= 0) { // อัปเกรด: ระเบิดตลอดทางที่ใบดาบผ่าน
+        p.pulse -= dt;
+        if (p.pulse <= 0) { p.pulse = 0.12; if (objects.some(o => o.body.position.distanceTo(c) < p.w)) explode(c, p.w * 0.6, 10, [1.5, 2.5, 3.5], true); }
+      }
+      if (p.life <= 0) done = true;
+    }
+    if (done) {
+      scene.remove(p.mesh); world.removeBody(p.body);
+      projectiles.splice(i, 1);
+    }
+  }
+}
+function updateTornados(dt) {
+  for (let i = tornados.length - 1; i >= 0; i--) {
+    const t = tornados[i];
+    t.t -= dt;
+    if (t.follow && t.follow.present) { // อัปเกรด: พายุเดินตามมือ ลากตึกไปด้วย
+      const goal = aimPoint(t.follow.aim).setY(0), d = goal.sub(t.pos);
+      const len = d.length(); if (len > 0.2) t.pos.addScaledVector(d, Math.min(1, 9 * dt / len));
+      t.group.position.copy(t.pos);
+    }
+    if (boss.active && !boss.dead && Math.hypot(t.pos.x - boss.g.position.x, t.pos.z - boss.g.position.z) < t.R + boss.R) bossHit(9 * dt);
+    t.outer.rotation.y += dt * 6; t.inner.rotation.y -= dt * 9;
+    const fade = clamp(Math.min(t.t, t.max - t.t) * 2);
+    t.group.scale.setScalar(0.3 + 0.7 * fade);
+    t.outer.material.opacity = 0.16 * fade; t.inner.material.opacity = 0.22 * fade;
+    for (let k = 0; k < 6; k++) {
+      const a = rand(0, Math.PI * 2), y = rand(0, 14), r = 0.6 + y * 0.28;
+      dust.emit(t.pos.x + Math.cos(a) * r, y, t.pos.z + Math.sin(a) * r, -Math.sin(a) * 9, rand(2, 5), Math.cos(a) * 9,
+        0.62, 0.52, 0.42, 0.5, 1.2, 0, 0.99);
+    }
+    if (t.t <= 0) { scene.remove(t.group); tornados.splice(i, 1); }
+  }
+}
+const lookTmp = new THREE.Vector3();
+let hudTick = 0;
+function updateHUD(now) {
+  $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+  $('score').textContent = score.toLocaleString();
+  $('coins').textContent = coins.toLocaleString();
+  $('lives').innerHTML = `ทัพ <b>${'♥'.repeat(Math.max(0, lives))}</b>`;
+  if (state === 'play') {
+    $('progFill').style.width = Math.min(100, goalProgress() * 100) + '%';
+    $('progTxt').textContent = goalText();
+  }
+  $('manaFill').style.width = (mana / maxMana) * 100 + '%';
+  $('hpFill').style.width = (hp / maxHp) * 100 + '%';
+  $('hpTxt').textContent = `ขวัญทัพ ${Math.ceil(hp)} / ${maxHp}`;
+  $('hpWrap').classList.toggle('low', hp < maxHp * 0.3);
+  $('combo').textContent = combo > 1 && now - lastHit < 1500 ? `คอมโบ x${combo}` : '';
+  const both = hands.Left.charging && hands.Right.charging &&
+    now - hands.Left.chargeStart > 1000 && now - hands.Right.chargeStart > 1000;
+  for (const h of Object.values(hands)) {
+    h.el.style.display = h.present ? 'block' : 'none';
+    if (!h.present) continue;
+    const pw = h.charging ? chargePower(h, now) : 0;
+    h.el.style.transform = `translate(${h.aim.x}px,${h.aim.y}px) translate(-50%,-50%) scale(${1 + pw})`;
+    h.el.classList.toggle('charging', h.charging);
+    h.el.classList.toggle('combo', both && ready('meteor'));
+    h.el.firstChild.textContent = GEST_ICON[h.g];
+  }
+  const orb = $('beamOrb');
+  if (beam.phase === 'charging') {
+    const a = beamAim(), s = 1 + Math.min((now - beam.t0) / 500, 1) * 4;
+    orb.style.display = 'block';
+    orb.style.transform = `translate(${a.x}px,${a.y}px) translate(-50%,-50%) scale(${s})`;
+  } else orb.style.display = 'none';
+  if (state === 'play' && ++hudTick % 15 === 0) updateMissions();
+}
+function loop() {
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  let rdt = Math.min(clock.getDelta(), 1 / 30);
+  const realDt = rdt;
+  detectHands(now);
+  updatePause(rdt);
+  if (paused) rdt = 0; // หยุดทุกอย่างยกเว้นการเรนเดอร์
+  if (slowT > 0) slowT -= rdt; else timeScale += (1 - timeScale) * Math.min(1, rdt * 5);
+  const dt = rdt * timeScale;
+  if (state === 'play') { timeLeft -= rdt; mana = Math.min(maxMana, mana + manaRegen * rdt); }
+  updateRage(rdt);
+  updateCooldowns(rdt);
+
+  updateTwoHand(now);
+  updateDwell(realDt);
+  updateMove(rdt);
+  updateShield(rdt);
+  updateGrabs(dt);
+  updateBeam(dt);
+  if (dt > 0) world.step((1 / 60) * Math.max(0.2, timeScale), dt, 3);
+
+  for (const o of objects) {
+    o.mesh.position.copy(o.body.position);
+    o.mesh.quaternion.copy(o.body.quaternion);
+    if (!o.counted && (o.body.position.distanceTo(o.start) > 1.1)) { o.counted = true; onCounted(o); }
+  }
+  updateBoss(dt);
+  updateCannons(dt);
+  updateShots(dt);
+  updateProjectiles(dt);
+  updateTornados(dt);
+  for (let i = effects.length - 1; i >= 0; i--) if (!effects[i](dt)) effects.splice(i, 1);
+  updateFires(dt);
+  updateWeather(rdt);
+  glow.update(dt); dust.update(dt); smoke.update(dt); rain.update(rdt);
+  for (const s of lightPool) { s.t = Math.max(0, s.t - dt); s.L.intensity = s.t > 0 ? s.base * (s.t / s.dur) ** 2 : 0; }
+
+  // กล้อง = ตัวผู้เล่น + สั่น + FOV กระแทก + เอียงตอนพุ่งหลบ
+  camBase.set(player.x, player.h, player.z);
+  camTarget.set(player.x * 0.6, 5, -3);
+  camera.position.copy(camBase);
+  camera.position.y += Math.sin(now * 0.0004) * 0.25;
+  if (shake > 0) {
+    camera.position.x += rand(-1, 1) * shake; camera.position.y += rand(-1, 1) * shake * 0.7;
+    shake = Math.max(0, shake - dt * 2.2);
+  }
+  camera.lookAt(lookTmp.copy(camTarget));
+  if (player.dashT > 0) camera.rotateZ(-player.dashDir * 0.06);
+  fovKick *= Math.pow(0.03, Math.max(rdt, 0.001));
+  camera.fov = 55 + fovKick; camera.updateProjectionMatrix();
+
+  updateLevelState();
+  updateHUD(now);
+  if (quality === 'high') composer.render(); else renderer.render(scene, camera);
+}
+loop();
+</script>
+</body>
+</html>
